@@ -1,18 +1,9 @@
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
-var proxyTarget = process.env.E2E_API_TARGET || "https://facturacion.pearandco.es";
+const proxyTarget = process.env.E2E_API_TARGET || "https://facturacion.pearandco.es";
 /** Mismo destino en `vite` (dev) y `vite preview`: sin esto, `/api/*` en preview cae al fallback SPA y devuelve HTML. */
-var apiProxy = {
+const apiProxy = {
     "/api": {
         target: proxyTarget,
         changeOrigin: true,
@@ -47,7 +38,7 @@ export default defineConfig({
     test: {
         environment: "jsdom",
         setupFiles: "./src/test/setup.ts",
-        exclude: __spreadArray(__spreadArray([], configDefaults.exclude, true), ["**/e2e/**"], false),
+        exclude: [...configDefaults.exclude, "**/e2e/**"],
         css: true,
         server: {
             deps: {
