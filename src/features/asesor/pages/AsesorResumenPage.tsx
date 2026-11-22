@@ -30,7 +30,6 @@ import { useSessionQuery } from "@/features/shared/hooks/useSessionQuery";
 import { colorKeyForTemplateProfile } from "@/features/shared/lib/templateProfileLookup";
 import { resolveCalendarQuarter, workbookQuarterRowToneClass } from "@/features/shared/lib/quarterVisual";
 import { isTemplateProfileInScope, resolveSessionScope } from "@/features/shared/lib/sessionScope";
-import { workbookDataTableBase, workbookDataTdTight, workbookDataTdVariable } from "@/features/shared/lib/workbookTableText";
 import { buildShareReportViewerUrl, downloadControlWorkbookExport, postShareReport } from "@/infrastructure/api/exportReportsApi";
 import { fetchRuntimeConfig } from "@/infrastructure/api/documentsApi";
 import { fetchExpenses } from "@/infrastructure/api/expensesApi";
@@ -41,9 +40,10 @@ import { cn, formatCurrency } from "@/lib/utils";
 type ProfileOption = { id: string; label?: string; colorKey?: string };
 
 function scopeLabel(scope: AdvisorShareScope): string {
-  if (scope === "invoices") return "Documentos";
-  if (scope === "expenses") return "Solo gastos";
-  return "Todo";
+  if (scope === "invoices") return "Facturas";
+  if (scope === "expenses") return "Gastos";
+  if (scope === "presupuestos") return "Presupuestos";
+  return "Todos";
 }
 
 function profileLabelFromId(profileId: string, options: ProfileOption[]): string {
@@ -122,7 +122,7 @@ export function AsesorResumenPage() {
   const [profileId, setProfileId] = useState(() =>
     sessionScope.hasEmitterScope && defaultProfileId ? defaultProfileId : ADVISOR_PROFILE_ALL,
   );
-  const [scope, setScope] = useState<AdvisorShareScope>("both");
+  const [scope, setScope] = useState<AdvisorShareScope>("all");
   const [invoiceStatus, setInvoiceStatus] = useState<AdvisorInvoiceStatusFilter>("all");
 
   /* ── share / export state ── */
@@ -147,32 +147,52 @@ export function AsesorResumenPage() {
     [year, selectedQuarters, profileId, scope, invoiceStatus],
   );
 
+  /** Helper: tipo de documento normalizado */
+  const docType = (item: { type?: string }) =>
+    String(item.type || "factura").trim().toLowerCase();
+
   const {
     invoicePreview,
+    presupuestoPreview,
     expensePreview,
     wideInvoices,
     wideExpenses,
     periodLine,
     invTitle,
+    presTitle,
     expTitle,
     margin,
     invoiceTotalFiltered,
+    presupuestoTotalFiltered,
     expenseTotalFiltered,
+    showInvoices,
+    showPresupuestos,
+    showExpenses,
   } = useMemo(() => {
-    let inv = buildShareReportInvoiceListFromParams(historyItems, spec);
-    let exp = buildShareReportExpenseListFromParams(expenseItems, spec);
-    const sc = spec.scope || "both";
-    if (sc === "invoices") exp = [];
-    else if (sc === "expenses") inv = [];
+    const sc = spec.scope || "all";
 
-    const sortedInv = sortInvoiceRowsForAdvisor(inv);
-    const sortedExp = sortExpenseRowsForAdvisor(exp);
+    // Todos los documentos filtrados (facturas + presupuestos juntos)
+    const allDocs = buildShareReportInvoiceListFromParams(historyItems, spec);
+    const facturas = allDocs.filter((i) => docType(i) !== "presupuesto");
+    const presupuestos = allDocs.filter((i) => docType(i) === "presupuesto");
+    const exp = buildShareReportExpenseListFromParams(expenseItems, spec);
 
-    const wideInvoicesInner = buildShareReportInvoiceListFromParams(historyItems, {
+    // Qué mostrar según scope
+    const showInv = sc === "all" || sc === "invoices";
+    const showPres = sc === "all" || sc === "presupuestos";
+    const showExp = sc === "all" || sc === "expenses";
+
+    const sortedInv = showInv ? sortInvoiceRowsForAdvisor(facturas) : [];
+    const sortedPres = showPres ? sortInvoiceRowsForAdvisor(presupuestos) : [];
+    const sortedExp = showExp ? sortExpenseRowsForAdvisor(exp) : [];
+
+    // Wide (sin filtros de cliente/vendor/etc.) para alertas
+    const wideDocs = buildShareReportInvoiceListFromParams(historyItems, {
       ...spec,
       client: "all",
       invoiceStatus: "all",
     });
+    const wideInvoicesInner = wideDocs.filter((i) => docType(i) !== "presupuesto");
     const wideExpensesInner = buildShareReportExpenseListFromParams(expenseItems, {
       ...spec,
       vendor: "all",
@@ -183,15 +203,23 @@ export function AsesorResumenPage() {
     const yearLabel = spec.year === "all" ? "Todos los ejercicios" : spec.year;
     const quarterLabel = formatAdvisorQuarterSelectionLabel(spec.quarters);
     const profileLabel = profileLabelFromId(spec.profile, visibleProfileOptions);
-    const periodLineInner = `${yearLabel} · ${quarterLabel} · ${profileLabel} · ${scopeLabel(sc)} · ${sortedInv.length} facturas · ${sortedExp.length} gastos`;
+
+    const counts: string[] = [];
+    if (showInv) counts.push(`${sortedInv.length} factura(s)`);
+    if (showPres) counts.push(`${sortedPres.length} presupuesto(s)`);
+    if (showExp) counts.push(`${sortedExp.length} gasto(s)`);
+    const periodLineInner = `${yearLabel} · ${quarterLabel} · ${profileLabel} · ${scopeLabel(sc)} · ${counts.join(" · ")}`;
 
     const invTitleInner = formatAdvisorSectionTitle("FACTURACIÓN", spec.year, spec.quarter, spec.quarters);
+    const presTitleInner = formatAdvisorSectionTitle("PRESUPUESTOS", spec.year, spec.quarter, spec.quarters);
     const expTitleInner = formatAdvisorSectionTitle("GASTOS", spec.year, spec.quarter, spec.quarters);
 
     const invoiceTotalFilteredInner = sortedInv.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
+    const presupuestoTotalFilteredInner = sortedPres.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
     const expenseTotalFilteredInner = sortedExp.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
 
-    const showMargin = sc === "both" && (sortedInv.length > 0 || sortedExp.length > 0);
+    // Margen solo cuando hay facturas y gastos visibles (presupuestos NO cuentan)
+    const showMargin = showInv && showExp && (sortedInv.length > 0 || sortedExp.length > 0);
     let marginInner: number | null = null;
     if (showMargin) {
       const totalVigente = sortedInv
@@ -203,15 +231,21 @@ export function AsesorResumenPage() {
 
     return {
       invoicePreview: sortedInv,
+      presupuestoPreview: sortedPres,
       expensePreview: sortedExp,
       wideInvoices: wideInvoicesInner,
       wideExpenses: wideExpensesInner,
       periodLine: periodLineInner,
       invTitle: invTitleInner,
+      presTitle: presTitleInner,
       expTitle: expTitleInner,
       margin: marginInner,
       invoiceTotalFiltered: invoiceTotalFilteredInner,
+      presupuestoTotalFiltered: presupuestoTotalFilteredInner,
       expenseTotalFiltered: expenseTotalFilteredInner,
+      showInvoices: showInv,
+      showPresupuestos: showPres,
+      showExpenses: showExp,
     };
   }, [expenseItems, historyItems, visibleProfileOptions, spec]);
 
@@ -263,8 +297,8 @@ export function AsesorResumenPage() {
       }
       const yearToken = String(spec.year || "all").trim() || "all";
       const quarterToken = spec.quarters.length === 1 ? spec.quarters[0]! : "all";
-      const includeInvoices = spec.scope !== "expenses";
-      const includeExpenses = spec.scope !== "invoices";
+      const includeInvoices = spec.scope === "all" || spec.scope === "invoices" || spec.scope === "presupuestos";
+      const includeExpenses = spec.scope === "all" || spec.scope === "expenses";
       await downloadControlWorkbookExport({
         invoiceYear: yearToken,
         expenseYear: yearToken,
@@ -295,7 +329,7 @@ export function AsesorResumenPage() {
     setSelectedQuarters([]);
     const first = String(visibleProfileOptions[0]?.id || "").trim();
     setProfileId(first || ADVISOR_PROFILE_ALL);
-    setScope("both");
+    setScope("all");
     setInvoiceStatus("all");
     setShareUrl("");
     setUrlStatus("");
@@ -357,7 +391,7 @@ export function AsesorResumenPage() {
   };
 
   const hasActiveFilters =
-    year !== "all" || selectedQuarters.length > 0 || (profileId && profileId !== ADVISOR_PROFILE_ALL) || scope !== "both" || invoiceStatus !== "all";
+    year !== "all" || selectedQuarters.length > 0 || (profileId && profileId !== ADVISOR_PROFILE_ALL) || scope !== "all" || invoiceStatus !== "all";
 
   /* ── render ── */
   if (!sessionScope.hasEmitterScope) {
@@ -417,9 +451,10 @@ export function AsesorResumenPage() {
                 value={scope}
                 onChange={(e) => setScope(e.target.value as AdvisorShareScope)}
               >
-                <option value="both">Todo</option>
-                <option value="invoices">Documentos</option>
-                <option value="expenses">Solo gastos</option>
+                <option value="all">Todos</option>
+                <option value="invoices">Facturas</option>
+                <option value="expenses">Gastos</option>
+                <option value="presupuestos">Presupuestos</option>
               </select>
             </label>
             <label className="grid gap-1 text-sm">
@@ -505,20 +540,18 @@ export function AsesorResumenPage() {
           <span className="font-semibold text-foreground">{scopeLabel(scope)}</span>
         </span>
         <span className="ml-auto text-sm font-medium text-foreground">
-          {invoicePreview.length} {invoicePreview.length === 1 ? "documento" : "documentos"} · {expensePreview.length}{" "}
-          {expensePreview.length === 1 ? "gasto" : "gastos"}
+          {showInvoices ? `${invoicePreview.length} factura(s)` : ""}
+          {showInvoices && showPresupuestos ? " · " : ""}
+          {showPresupuestos ? `${presupuestoPreview.length} presupuesto(s)` : ""}
+          {(showInvoices || showPresupuestos) && showExpenses ? " · " : ""}
+          {showExpenses ? `${expensePreview.length} gasto(s)` : ""}
         </span>
       </section>
 
-      {/* ── Tablas de facturas y gastos ── */}
-      <div
-        className={cn(
-          "grid min-w-0 gap-6",
-          scope === "both" && "grid-cols-1 xl:grid-cols-[minmax(0,2.35fr)_minmax(0,1.65fr)] xl:items-start xl:gap-8",
-          scope !== "both" && "grid-cols-1",
-        )}
-      >
-        {scope !== "expenses" ? (
+      {/* ── Tablas de facturas, presupuestos y gastos ── */}
+      <div className="grid min-w-0 gap-6 grid-cols-1">
+        {/* Facturas */}
+        {showInvoices ? (
           <section className="grid min-w-0 gap-2 rounded-xl border border-border bg-background p-3 sm:p-4">
             <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
               <h3 className="text-sm font-semibold tracking-wide text-foreground">{invTitle}</h3>
@@ -527,15 +560,15 @@ export function AsesorResumenPage() {
                   {formatCurrency(invoiceTotalFiltered)}
                 </span>
                 <span className="text-informative">
-                  {invoicePreview.length} {invoicePreview.length === 1 ? "documento" : "documentos"}
+                  {invoicePreview.length} {invoicePreview.length === 1 ? "factura" : "facturas"}
                 </span>
               </p>
             </div>
-            <div className="max-h-[min(50vh,24rem)] overflow-auto overflow-x-auto rounded-md border border-border">
+            <div className="overflow-x-auto rounded-md border border-border">
               {invoicePreview.length === 0 ? (
                 <p className="p-3 text-sm text-informative">Sin facturas en este criterio.</p>
               ) : (
-                <table className={cn(workbookDataTableBase, "min-w-full")}>
+                <table className="w-full table-auto border-collapse text-sm">
                   <thead>
                     <tr className="border-b bg-muted/40 text-left text-informative">
                       <th className="whitespace-nowrap p-2 font-medium">Trim.</th>
@@ -558,19 +591,19 @@ export function AsesorResumenPage() {
                           <td className="p-2 align-middle">
                             <QuarterBadge issueDate={String(i.issueDate || "")} />
                           </td>
-                          <td className={workbookDataTdVariable} title={i.number || undefined}>
+                          <td className="p-2 align-middle whitespace-nowrap">
                             {i.number || "—"}
                           </td>
-                          <td className={workbookDataTdVariable} title={client !== "—" ? client : undefined}>
+                          <td className="p-2 align-middle">
                             {client}
                           </td>
-                          <td className={workbookDataTdTight} title={formatAdvisorCompactDate(String(i.issueDate || ""))}>
+                          <td className="p-2 align-middle whitespace-nowrap">
                             {formatAdvisorCompactDate(String(i.issueDate || ""))}
                           </td>
-                          <td className={workbookDataTdVariable} title={statusLabel}>
+                          <td className="p-2 align-middle whitespace-nowrap">
                             {statusLabel}
                           </td>
-                          <td className={workbookDataTdVariable} title={i.templateProfileLabel || undefined}>
+                          <td className="p-2 align-middle">
                             {i.templateProfileLabel ? (
                               <span className="inline-flex min-w-0 max-w-full align-middle">
                                 <ProfileBadge
@@ -582,7 +615,7 @@ export function AsesorResumenPage() {
                               "—"
                             )}
                           </td>
-                          <td className={`${workbookDataTdTight} text-right tabular-nums`}>{formatCurrency(Number(i.total || 0))}</td>
+                          <td className="p-2 align-middle text-right tabular-nums whitespace-nowrap">{formatCurrency(Number(i.total || 0))}</td>
                           <td className="p-2 text-center align-middle">
                             <InvoicePreviewListTrigger recordId={i.recordId} label={i.number || i.recordId} docType={i.type} />
                           </td>
@@ -596,7 +629,87 @@ export function AsesorResumenPage() {
           </section>
         ) : null}
 
-        {scope !== "invoices" ? (
+        {/* Presupuestos */}
+        {showPresupuestos ? (
+          <section className="grid min-w-0 gap-2 rounded-xl border border-border bg-background p-3 sm:p-4">
+            <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
+              <h3 className="text-sm font-semibold tracking-wide text-foreground">{presTitle}</h3>
+              <p className="flex flex-wrap items-center gap-2 text-sm tabular-nums" aria-label="Total presupuestos con filtros actuales">
+                <span className="rounded-full border border-amber-500/25 bg-amber-500/5 px-2.5 py-0.5 font-semibold text-amber-700 dark:text-amber-400">
+                  {formatCurrency(presupuestoTotalFiltered)}
+                </span>
+                <span className="text-informative">
+                  {presupuestoPreview.length} {presupuestoPreview.length === 1 ? "presupuesto" : "presupuestos"}
+                </span>
+              </p>
+            </div>
+            <div className="overflow-x-auto rounded-md border border-border">
+              {presupuestoPreview.length === 0 ? (
+                <p className="p-3 text-sm text-informative">Sin presupuestos en este criterio.</p>
+              ) : (
+                <table className="w-full table-auto border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/40 text-left text-informative">
+                      <th className="whitespace-nowrap p-2 font-medium">Trim.</th>
+                      <th className="whitespace-nowrap p-2 font-medium">Número</th>
+                      <th className="p-2 font-medium">Cliente</th>
+                      <th className="whitespace-nowrap p-2 font-medium">Fecha</th>
+                      <th className="whitespace-nowrap p-2 font-medium">Estado</th>
+                      <th className="p-2 font-medium">Emisor</th>
+                      <th className="whitespace-nowrap p-2 text-right font-medium">Total</th>
+                      <th className="w-10 whitespace-nowrap p-2 text-center font-medium">Ver</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {presupuestoPreview.map((i) => {
+                      const qNorm = resolveCalendarQuarter("", String(i.issueDate || ""));
+                      const client = i.clientName || "—";
+                      const statusLabel = accountingStatusLabel(String(i.status ?? ""));
+                      return (
+                        <tr key={i.recordId} className={`border-b border-border/60 ${workbookQuarterRowToneClass(qNorm)}`}>
+                          <td className="p-2 align-middle">
+                            <QuarterBadge issueDate={String(i.issueDate || "")} />
+                          </td>
+                          <td className="p-2 align-middle whitespace-nowrap">
+                            {i.number || "—"}
+                          </td>
+                          <td className="p-2 align-middle">
+                            {client}
+                          </td>
+                          <td className="p-2 align-middle whitespace-nowrap">
+                            {formatAdvisorCompactDate(String(i.issueDate || ""))}
+                          </td>
+                          <td className="p-2 align-middle whitespace-nowrap">
+                            {statusLabel}
+                          </td>
+                          <td className="p-2 align-middle">
+                            {i.templateProfileLabel ? (
+                              <span className="inline-flex min-w-0 max-w-full align-middle">
+                                <ProfileBadge
+                                  label={i.templateProfileLabel}
+                                  colorKey={colorKeyForTemplateProfile(visibleProfileOptions, i.templateProfileId)}
+                                />
+                              </span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                          <td className="p-2 align-middle text-right tabular-nums whitespace-nowrap">{formatCurrency(Number(i.total || 0))}</td>
+                          <td className="p-2 text-center align-middle">
+                            <InvoicePreviewListTrigger recordId={i.recordId} label={i.number || i.recordId} docType={i.type} />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Gastos */}
+        {showExpenses ? (
           <section className="grid min-w-0 gap-2 rounded-xl border border-border bg-background p-3 sm:p-4">
             <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
               <h3 className="text-sm font-semibold tracking-wide text-foreground">{expTitle}</h3>
@@ -609,11 +722,11 @@ export function AsesorResumenPage() {
                 </span>
               </p>
             </div>
-            <div className="max-h-[min(50vh,24rem)] overflow-auto overflow-x-auto rounded-md border border-border">
+            <div className="overflow-x-auto rounded-md border border-border">
               {expensePreview.length === 0 ? (
                 <p className="p-3 text-sm text-informative">Sin gastos en este criterio.</p>
               ) : (
-                <table className={cn(workbookDataTableBase, "min-w-full")}>
+                <table className="w-full table-auto border-collapse text-sm">
                   <thead>
                     <tr className="border-b bg-muted/40 text-left text-informative">
                       <th className="whitespace-nowrap p-2 font-medium">Trim.</th>
@@ -636,16 +749,16 @@ export function AsesorResumenPage() {
                           <td className="p-2 align-middle">
                             <QuarterBadge quarter={String(e.quarter || "")} issueDate={String(e.issueDate || "")} />
                           </td>
-                          <td className={workbookDataTdVariable} title={vendor !== "—" ? vendor : undefined}>
+                          <td className="p-2 align-middle">
                             {vendor}
                           </td>
-                          <td className={workbookDataTdVariable} title={concept !== "—" ? concept : undefined}>
+                          <td className="p-2 align-middle">
                             {concept}
                           </td>
-                          <td className={workbookDataTdTight} title={formatAdvisorCompactDate(String(e.issueDate || ""))}>
+                          <td className="p-2 align-middle whitespace-nowrap">
                             {formatAdvisorCompactDate(String(e.issueDate || ""))}
                           </td>
-                          <td className={workbookDataTdVariable} title={e.templateProfileLabel || undefined}>
+                          <td className="p-2 align-middle">
                             {e.templateProfileLabel ? (
                               <span className="inline-flex min-w-0 max-w-full align-middle">
                                 <ProfileBadge
@@ -657,7 +770,7 @@ export function AsesorResumenPage() {
                               "—"
                             )}
                           </td>
-                          <td className={`${workbookDataTdTight} text-right tabular-nums`}>{formatCurrency(Number(e.total || 0))}</td>
+                          <td className="p-2 align-middle text-right tabular-nums whitespace-nowrap">{formatCurrency(Number(e.total || 0))}</td>
                           <td className="p-2 text-center align-middle">
                             <ExpensePreviewListTrigger expense={e} />
                           </td>

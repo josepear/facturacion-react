@@ -24,3 +24,7 @@ Icon?
 !src/components/icons/
 !src/components/icons/**
 
+
+# Vite config build artifacts
+vite.config.d.ts
+vite.config.js

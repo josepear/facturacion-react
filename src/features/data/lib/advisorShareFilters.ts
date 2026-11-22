@@ -6,7 +6,7 @@ export const ADVISOR_PROFILE_ALL = "__all__";
 export const ADVISOR_PROFILE_UNASSIGNED = "__unassigned__";
 export const ADVISOR_QUARTERS = ["T1", "T2", "T3", "T4"] as const;
 
-export type AdvisorShareScope = "both" | "invoices" | "expenses";
+export type AdvisorShareScope = "all" | "invoices" | "expenses" | "presupuestos";
 export type AdvisorQuarter = (typeof ADVISOR_QUARTERS)[number];
 
 export type AdvisorInvoiceStatusFilter = "all" | "COBRADA" | "ENVIADA" | "CANCELADA" | "pending_any";
@@ -170,9 +170,6 @@ export function buildShareReportInvoiceListFromParams(
     searchText: "",
     selectedProfile: params.profile,
   });
-
-  // Excluir presupuestos del resumen asesor — solo facturas computan
-  list = list.filter((item) => String((item as { type?: string }).type || "factura").trim().toLowerCase() !== "presupuesto");
 
   const st = String(params.invoiceStatus || "").trim();
   if (st === "ENVIADA") {
