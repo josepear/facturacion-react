@@ -171,6 +171,9 @@ export function buildShareReportInvoiceListFromParams(
     selectedProfile: params.profile,
   });
 
+  // Excluir presupuestos del resumen asesor — solo facturas computan
+  list = list.filter((item) => String((item as { type?: string }).type || "factura").trim().toLowerCase() !== "presupuesto");
+
   const st = String(params.invoiceStatus || "").trim();
   if (st === "ENVIADA") {
     list = list.filter((item) => normAdvisorStatus(item.status) === "ENVIADA");
