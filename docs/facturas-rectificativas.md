@@ -87,7 +87,7 @@ type Rectification = {
   originalNumber: string;
   originalIssueDate: string;
   mode: "differences" | "replacement";
-  reasonCode: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "other";
+  reasonCode: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "other";
   reasonText: string;
   annulment: boolean;
 };
@@ -132,7 +132,7 @@ con secuencia separada de las facturas.
 3. La factura original **no se modifica**; en Historial se muestra «Rectificada por …» de forma
 derivada al existir una rectificativa que la referencia.
 4. Las rectificativas se guardan en la carpeta de facturas y su tipo va en el JSON.
-5. Motivos R1–R7 + «Otro» con texto obligatorio.
+5. Motivos R1–R8 + «Otro» con texto obligatorio (R8: «Modificación de concepto y/o importe»).
 
 ## Cómo se usa
 

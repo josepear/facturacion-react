@@ -80,6 +80,16 @@ describe("facturas rectificativas (dominio)", () => {
     }
   });
 
+  it("acepta el motivo R8 (modificación de concepto y/o importe)", () => {
+    const result = invoiceDocumentSchema.safeParse(
+      buildDocument({
+        type: "rectificativa",
+        rectification: { ...rectification, reasonCode: "R8" },
+      }),
+    );
+    expect(result.success).toBe(true);
+  });
+
   it("el mapper conserva tipo y datos de rectificación", () => {
     const legacy = mapFormToLegacyDocument(
       buildDocument({ type: "rectificativa", rectification }),

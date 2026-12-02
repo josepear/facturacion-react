@@ -103,7 +103,7 @@ export function mapLegacyDocumentToForm(input: unknown): InvoiceDocument {
       mode: rectificationRecord.mode === "replacement" ? "replacement" : "differences",
       reasonCode: ((): InvoiceDocument["rectification"]["reasonCode"] => {
         const code = asString(rectificationRecord.reasonCode);
-        return ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "other"].includes(code)
+        return ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "other"].includes(code)
           ? (code as InvoiceDocument["rectification"]["reasonCode"])
           : "R1";
       })(),

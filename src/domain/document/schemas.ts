@@ -39,7 +39,7 @@ export const documentRectificationSchema = z.object({
   originalNumber: z.string().trim(),
   originalIssueDate: z.string().trim(),
   mode: z.enum(["differences", "replacement"]),
-  reasonCode: z.enum(["R1", "R2", "R3", "R4", "R5", "R6", "R7", "other"]),
+  reasonCode: z.enum(["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "other"]),
   reasonText: z.string().trim(),
   annulment: z.boolean(),
 });

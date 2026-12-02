@@ -3,7 +3,16 @@ export type DocumentType = "" | "factura" | "presupuesto" | "rectificativa";
 export type TotalsBasis = "items" | "gross";
 
 export type RectificationMode = "differences" | "replacement";
-export type RectificationReasonCode = "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "other";
+export type RectificationReasonCode =
+  | "R1"
+  | "R2"
+  | "R3"
+  | "R4"
+  | "R5"
+  | "R6"
+  | "R7"
+  | "R8"
+  | "other";
 
 /** Datos de una factura rectificativa (referencia a la original, motivo y modalidad). */
 export type DocumentRectification = {

@@ -6,6 +6,7 @@ export const RECTIFICATION_REASON_OPTIONS = [
   { value: "R5", label: "R5 · Anulación de la operación" },
   { value: "R6", label: "R6 · Duplicado" },
   { value: "R7", label: "R7 · Impago o concurso de acreedores" },
+  { value: "R8", label: "R8 · Modificación de concepto y/o importe" },
   { value: "other", label: "Otro (describir)" },
 ] as const;
 
