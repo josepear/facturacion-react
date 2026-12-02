@@ -185,3 +185,44 @@ Limitaciones conocidas:
 - El literal «TOTAL A COBRAR» sigue igual aunque el total sea negativo (es una devolución).
 - Se permiten **varias rectificativas** sobre la misma original (parciales); no hay aviso de
   «ya rectificada» al crear otra.
+
+## IRPF y cuenta bancaria (2026-12-02)
+
+### IRPF sin doble negativo
+
+En una rectificativa con importes negativos, `withholdingAmount` también es negativo
+(p. ej. base -1000, IRPF 15 % → -150). Las plantillas anteponían un `-` manual al importe
+ya negativo, mostrando `--150,00 €`.
+
+Ahora se calcula el valor con signo:
+
+```js
+// antes: `-${formatCurrency(summary.withholdingAmount)}`
+// ahora:
+formatCurrency(-summary.withholdingAmount)
+```
+
+Resultado:
+
+- Factura normal (retención 150): `-150,00 €`.
+- Rectificativa negativa (retención -150): `150,00 €` (la retención se devuelve).
+
+Aplicado en `public/modules/document-core.mjs` (plantillas editorial y reference, resumen y
+finance strip) y en `src/features/invoices/adapters/renderLegacyPreview.ts` (vista React).
+
+### Ocultar la cuenta bancaria en rectificativas
+
+Campo nuevo opcional `hideBankAccount` en `InvoiceDocument` (por defecto `false`).
+
+- UI: en `Emisor`, si el tipo es **rectificativa**, aparece la casilla
+  «No mostrar la cuenta bancaria (a ingresar)».
+- Plantillas: solo se aplica cuando `type === "rectificativa"`:
+  - **editorial**: se omite el bloque completo «Datos bancarios».
+  - **reference/pear**: se omite la fila de cuenta (`payment-bank-row`); se mantiene
+    «FORMA DE PAGO» con el método.
+- Si se marca y luego se cambia el tipo a factura/presupuesto, no afecta: la condición exige
+  rectificativa.
+- Se persiste en el JSON del documento (`normalizeDocument` lo conserva) y se restaura al
+  recargar (`documentMapper`).
+
+Tests de regresión: `tests/document-rectificativa.test.mjs` (backend).
