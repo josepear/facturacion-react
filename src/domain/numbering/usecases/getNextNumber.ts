@@ -1,5 +1,5 @@
 export type NumberingInput = {
-  type: "factura" | "presupuesto";
+  type: "factura" | "presupuesto" | "rectificativa";
   issueDate: string;
   series?: string;
   templateProfileId: string;

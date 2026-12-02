@@ -22,6 +22,12 @@ import { hasSendableRecipients, parseRecipientList } from "@/features/shared/lib
 import { describeEmailSend, formatEmailSentAt } from "@/features/shared/lib/emailSendRecord";
 import { isTemplateProfileInScope, resolveSessionScope } from "@/features/shared/lib/sessionScope";
 import { ACCOUNTING_STATUS_OPTIONS, formatAccountingStatusLabel } from "@/features/shared/lib/accountingStatusOptions";
+import {
+  RECTIFICATION_MODE_OPTIONS,
+  RECTIFICATION_REASON_OPTIONS,
+  type RectificationModeValue,
+  type RectificationReasonValue,
+} from "@/features/shared/lib/rectificationOptions";
 import { colorKeyForTemplateProfile } from "@/features/shared/lib/templateProfileLookup";
 import { resolveCalendarQuarter, workbookQuarterRowToneClass } from "@/features/shared/lib/quarterVisual";
 import { archiveDocument, archiveDocumentYear, fetchDocumentDetail, fetchRuntimeConfig } from "@/infrastructure/api/documentsApi";
@@ -59,9 +65,14 @@ export function HistoryPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState(initialSearch);
-  const [filterType, setFilterType] = useState<"" | "factura" | "presupuesto">(
-    initialType === "factura" || initialType === "presupuesto" ? initialType : "",
+  const [filterType, setFilterType] = useState<"" | "factura" | "presupuesto" | "rectificativa">(
+    initialType === "factura" || initialType === "presupuesto" || initialType === "rectificativa" ? initialType : "",
   );
+  const [rectifyTarget, setRectifyTarget] = useState<HistoryInvoice | null>(null);
+  const [rectifyMode, setRectifyMode] = useState<RectificationModeValue>("differences");
+  const [rectifyReason, setRectifyReason] = useState<RectificationReasonValue>("R1");
+  const [rectifyAnnulment, setRectifyAnnulment] = useState(false);
+  const rectifyDialogRef = useRef<HTMLDialogElement>(null);
   const [filterYear, setFilterYear] = useState(initialYear);
   const [filterStatus, setFilterStatus] = useState(initialStatus);
   const [filterProfile, setFilterProfile] = useState(initialProfile);
@@ -183,6 +194,43 @@ export function HistoryPage() {
   };
 
   const clearSelection = () => setSelectedRecordIds(new Set());
+
+  useEffect(() => {
+    const dialog = rectifyDialogRef.current;
+    if (!dialog) {
+      return;
+    }
+    if (rectifyTarget) {
+      dialog.showModal();
+    } else {
+      dialog.close();
+    }
+  }, [rectifyTarget]);
+
+  const rectifiedByMap = useMemo(() => {
+    const map = new Map<string, HistoryInvoice>();
+    for (const item of historyQuery.data ?? []) {
+      const originalId = String(item.rectification?.originalRecordId || "").trim();
+      if (item.type === "rectificativa" && originalId) {
+        map.set(originalId, item);
+      }
+    }
+    return map;
+  }, [historyQuery.data]);
+
+  const confirmRectify = () => {
+    if (!rectifyTarget) {
+      return;
+    }
+    const params = new URLSearchParams({
+      rectify: rectifyTarget.recordId,
+      mode: rectifyMode,
+      reason: rectifyReason,
+      annulment: rectifyAnnulment ? "1" : "0",
+    });
+    setRectifyTarget(null);
+    navigate(`/facturar?${params.toString()}`);
+  };
 
   // Valores efectivos (fuera del alcance del usuario => se ignoran).
   const effectiveFilterProfile =
@@ -425,7 +473,7 @@ export function HistoryPage() {
   );
   const syncFiltersToUrl = (
     nextSearch: string,
-    nextType: "" | "factura" | "presupuesto",
+    nextType: "" | "factura" | "presupuesto" | "rectificativa",
     nextYear: string,
     nextStatus: string,
     nextProfile: string,
@@ -637,7 +685,7 @@ export function HistoryPage() {
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   value={filterType}
                   onChange={(event) => {
-                    const nextType = event.target.value as "" | "factura" | "presupuesto";
+                    const nextType = event.target.value as "" | "factura" | "presupuesto" | "rectificativa";
                     setFilterType(nextType);
                     syncFiltersToUrl(searchTerm, nextType, filterYear, filterStatus, effectiveFilterProfile);
                   }}
@@ -646,6 +694,7 @@ export function HistoryPage() {
                   <option value="">Todos</option>
                   <option value="factura">Factura</option>
                   <option value="presupuesto">Presupuesto</option>
+                  <option value="rectificativa">Factura rectificativa</option>
                 </Select>
               </div>
               <div className="grid gap-1">
@@ -883,7 +932,9 @@ export function HistoryPage() {
                             ? " bg-[#FFF176] dark:bg-[#FFF176]/15"
                             : item.type === "factura"
                               ? " bg-[#CFD8DC] dark:bg-[#CFD8DC]/15"
-                              : ""
+                              : item.type === "rectificativa"
+                                ? " bg-[#F8D7DA] dark:bg-[#F8D7DA]/15"
+                                : ""
                         }`}
                       >
                         {item.type === "factura" ? (
@@ -923,6 +974,12 @@ export function HistoryPage() {
                           </p>
                           <p className={isActive ? "text-xs text-primary-foreground/85" : "text-informative"}>
                             {item.clientName || "Sin cliente"} · {item.typeLabel || item.type} · {formatDate(item.issueDate)}
+                            {item.type === "rectificativa" && item.rectification?.originalNumber
+                              ? ` · Rectifica a ${item.rectification.originalNumber}`
+                              : ""}
+                            {item.type !== "rectificativa" && rectifiedByMap.get(item.recordId)?.number
+                              ? ` · Rectificada por ${rectifiedByMap.get(item.recordId)?.number}`
+                              : ""}
                           </p>
                           <p className={isActive ? "text-xs text-primary-foreground/85" : "text-informative"}>
                             {formatCurrency(Number(item.total || 0))}
@@ -951,6 +1008,23 @@ export function HistoryPage() {
                           onKeyDown={(e) => e.stopPropagation()}
                           role="presentation"
                         >
+                          {item.type === "factura" ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setRectifyTarget(item);
+                                setRectifyMode("differences");
+                                setRectifyReason("R1");
+                                setRectifyAnnulment(false);
+                              }}
+                              title="Crear factura rectificativa de esta factura"
+                              className={isActive ? "text-primary-foreground hover:text-primary-foreground/85" : undefined}
+                            >
+                              Rectificar
+                            </Button>
+                          ) : null}
                           <Button
                             type="button"
                             variant="ghost"
@@ -1231,6 +1305,70 @@ export function HistoryPage() {
           ) : null}
         </CardContent>
       </Card> : null}
+
+      <dialog
+        ref={rectifyDialogRef}
+        onClose={() => setRectifyTarget(null)}
+        className="fixed left-1/2 top-1/2 z-[60] max-h-[90vh] -translate-x-1/2 -translate-y-1/2 overflow-auto bg-background text-foreground shadow-lg backdrop:bg-black/50"
+        style={{ borderRadius: 8, padding: 24, maxWidth: 520, width: "92vw", border: "1px solid #ccc" }}
+      >
+        <SectionTitle style={{ margin: "0 0 8px", fontSize: "1rem", fontWeight: 600 }}>
+          Nueva factura rectificativa
+        </SectionTitle>
+        <p className="text-sm text-informative">
+          Rectifica a <strong>{rectifyTarget?.number || "sin número"}</strong> ({rectifyTarget?.clientName || "sin cliente"}).
+          La factura original se conserva.
+        </p>
+        <div className="mt-4 grid gap-3">
+          <label className="grid gap-1 text-sm">
+            Modalidad
+            <Select
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              value={rectifyMode}
+              onChange={(event) => setRectifyMode(event.target.value as RectificationModeValue)}
+            >
+              {RECTIFICATION_MODE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            Motivo
+            <Select
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              value={rectifyReason}
+              onChange={(event) => setRectifyReason(event.target.value as RectificationReasonValue)}
+            >
+              {RECTIFICATION_REASON_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={rectifyAnnulment}
+              onChange={(event) => setRectifyAnnulment(event.target.checked)}
+            />
+            <span>Anulación total (importes en negativo)</span>
+          </label>
+          <p className="text-xs text-informative">
+            Se abrirá Facturar con un borrador de rectificativa para revisar importes y guardar.
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setRectifyTarget(null)}>
+              {CLOSE}
+            </Button>
+            <Button type="button" onClick={confirmRectify}>
+              Crear borrador
+            </Button>
+          </div>
+        </div>
+      </dialog>
 
       <dialog
         ref={gmailBatchDialogRef}

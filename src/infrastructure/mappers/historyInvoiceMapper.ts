@@ -15,6 +15,17 @@ export function mapHistoryInvoiceDtoToDomain(dto: HistoryInvoiceDto): HistoryInv
     templateProfileId: dto.templateProfileId,
     templateProfileLabel: dto.templateProfileLabel,
     gmailLastSend: dto.gmailLastSend ?? null,
+    rectification: dto.rectification
+      ? {
+          originalRecordId: String(dto.rectification.originalRecordId || ""),
+          originalNumber: String(dto.rectification.originalNumber || ""),
+          originalIssueDate: String(dto.rectification.originalIssueDate || ""),
+          mode: String(dto.rectification.mode || "differences"),
+          reasonCode: String(dto.rectification.reasonCode || "R1"),
+          reasonText: String(dto.rectification.reasonText || ""),
+          annulment: Boolean(dto.rectification.annulment),
+        }
+      : null,
   };
 }
 

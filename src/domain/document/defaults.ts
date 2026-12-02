@@ -16,6 +16,15 @@ export function createEmptyDocument(): InvoiceDocument {
     dueDate: "",
     reference: "",
     projectName: "",
+    rectification: {
+      originalRecordId: "",
+      originalNumber: "",
+      originalIssueDate: "",
+      mode: "differences",
+      reasonCode: "R1",
+      reasonText: "",
+      annulment: false,
+    },
     templateLayout: "",
     design: {
       layout: "",

@@ -12,6 +12,7 @@ type FacturarSaveSummaryProps = {
 function typeLabel(type: InvoiceDocument["type"]): string {
   if (type === "factura") return "Factura";
   if (type === "presupuesto") return "Presupuesto";
+  if (type === "rectificativa") return "Factura rectificativa";
   return "Sin elegir";
 }
 

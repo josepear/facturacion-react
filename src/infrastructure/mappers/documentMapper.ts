@@ -74,11 +74,14 @@ export function mapLegacyDocumentToForm(input: unknown): InvoiceDocument {
   const mappedType: InvoiceDocument["type"] =
     rawType === "presupuesto"
       ? "presupuesto"
-      : rawType === "factura"
-        ? "factura"
-        : typeRaw === ""
-          ? ""
-          : "factura";
+      : rawType === "rectificativa"
+        ? "rectificativa"
+        : rawType === "factura"
+          ? "factura"
+          : typeRaw === ""
+            ? ""
+            : "factura";
+  const rectificationRecord = asRecord(record.rectification);
 
   return {
     ...base,
@@ -92,6 +95,21 @@ export function mapLegacyDocumentToForm(input: unknown): InvoiceDocument {
     dueDate: asString(record.dueDate),
     reference: asString(record.reference),
     projectName: asString(record.projectName),
+    rectification: {
+      ...base.rectification,
+      originalRecordId: asString(rectificationRecord.originalRecordId),
+      originalNumber: asString(rectificationRecord.originalNumber),
+      originalIssueDate: asString(rectificationRecord.originalIssueDate),
+      mode: rectificationRecord.mode === "replacement" ? "replacement" : "differences",
+      reasonCode: ((): InvoiceDocument["rectification"]["reasonCode"] => {
+        const code = asString(rectificationRecord.reasonCode);
+        return ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "other"].includes(code)
+          ? (code as InvoiceDocument["rectification"]["reasonCode"])
+          : "R1";
+      })(),
+      reasonText: asString(rectificationRecord.reasonText),
+      annulment: Boolean(rectificationRecord.annulment),
+    },
     templateLayout: asString(design.layout) || base.templateLayout,
     design: {
       ...(base.design || {}),
@@ -121,7 +139,13 @@ export function mapLegacyDocumentToForm(input: unknown): InvoiceDocument {
         || getQuarterLabel(paymentDateMapped),
       invoiceId:
         asString(accounting.invoiceId || accounting.driveLabel)
-        || (mappedType === "presupuesto" ? "Presupuesto" : mappedType === "factura" ? "Factura" : ""),
+        || (mappedType === "presupuesto"
+          ? "Presupuesto"
+          : mappedType === "rectificativa"
+            ? "Rectificativa"
+            : mappedType === "factura"
+              ? "Factura"
+              : ""),
       netCollected: toNumber(accounting.netCollected),
       taxes: asString(accounting.taxes || accounting.taxNote),
     },
@@ -150,14 +174,16 @@ export function mapLegacyDocumentToForm(input: unknown): InvoiceDocument {
 }
 
 export function mapFormToLegacyDocument(document: InvoiceDocument): InvoiceDocument {
-  const docType: "factura" | "presupuesto" =
+  const docType: "factura" | "presupuesto" | "rectificativa" =
     document.type === "presupuesto"
       ? "presupuesto"
-      : document.type === "factura"
-        ? "factura"
-        : (() => {
-            throw new Error("Tipo de documento obligatorio.");
-          })();
+      : document.type === "rectificativa"
+        ? "rectificativa"
+        : document.type === "factura"
+          ? "factura"
+          : (() => {
+              throw new Error("Tipo de documento obligatorio.");
+            })();
 
   const accountingStatus = ((): DocumentAccountingStatus => {
     const status = asString(document.accounting.status).toUpperCase();
@@ -170,6 +196,15 @@ export function mapFormToLegacyDocument(document: InvoiceDocument): InvoiceDocum
   return {
     ...document,
     projectName: asString(document.projectName),
+    rectification: {
+      originalRecordId: asString(document.rectification.originalRecordId),
+      originalNumber: asString(document.rectification.originalNumber),
+      originalIssueDate: asString(document.rectification.originalIssueDate),
+      mode: document.rectification.mode === "replacement" ? "replacement" : "differences",
+      reasonCode: document.rectification.reasonCode,
+      reasonText: asString(document.rectification.reasonText),
+      annulment: Boolean(document.rectification.annulment),
+    },
     design: {
       ...(document.design || {}),
       layout: asString(document.templateLayout),
@@ -209,7 +244,8 @@ export function mapFormToLegacyDocument(document: InvoiceDocument): InvoiceDocum
         || accountingQuarterSelectFromIssueDate(asString(document.accounting.paymentDate))
         || getQuarterLabel(asString(document.issueDate))
         || getQuarterLabel(asString(document.accounting.paymentDate)),
-      invoiceId: asString(document.accounting.invoiceId) || (docType === "presupuesto" ? "Presupuesto" : "Factura"),
+      invoiceId: asString(document.accounting.invoiceId)
+        || (docType === "presupuesto" ? "Presupuesto" : docType === "rectificativa" ? "Rectificativa" : "Factura"),
       netCollected: toNumber(document.accounting.netCollected),
       taxes: asString(document.accounting.taxes),
     },

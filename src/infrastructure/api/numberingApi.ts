@@ -1,7 +1,7 @@
 import { request } from "@/infrastructure/api/httpClient";
 
 type NextNumberParams = {
-  type: "factura" | "presupuesto";
+  type: "factura" | "presupuesto" | "rectificativa";
   issueDate: string;
   series?: string;
   templateProfileId: string;

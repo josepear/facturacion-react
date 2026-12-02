@@ -78,7 +78,33 @@ const PRESUPUESTO_LABELS: DocLabels = {
   repeatReady: "Presupuesto repetitivo listo. Revisa y guarda.",
 };
 
+const RECTIFICATIVA_LABELS: DocLabels = {
+  ...FACTURA_LABELS,
+  singular: "Factura rectificativa",
+  singularLower: "factura rectificativa",
+  article: "la factura rectificativa",
+  numberPlaceholder: "Número rectificativa",
+  gmailSentMessage: "Factura rectificativa enviada por Gmail.",
+  gmailDialogTitle: "Enviar factura rectificativa por Gmail",
+  reviewHint: "Revise la factura rectificativa en la vista previa HTML antes de guardar.",
+  repeatLast: "Repetir última rectificativa",
+  previewTitle: "Vista de factura rectificativa",
+  duplicateTitle: "Duplicar esta rectificativa",
+  editAction: "Editar rectificativa",
+  selectLabel: (id) => `Seleccionar rectificativa ${id}`,
+  previewLabel: (id) => `Vista previa de la rectificativa ${id}`,
+  expandedPreviewLabel: "Abrir vista ampliada de la rectificativa",
+  legacyPaneTitle: "Factura rectificativa (plantilla legacy)",
+  repeatReady: "Rectificativa repetitiva lista. Revisa y guarda.",
+};
+
 /** Devuelve los textos adaptados al tipo. Por defecto usa factura. */
 export function getDocLabels(type: DocumentType | string): DocLabels {
-  return type === "presupuesto" ? PRESUPUESTO_LABELS : FACTURA_LABELS;
+  if (type === "presupuesto") {
+    return PRESUPUESTO_LABELS;
+  }
+  if (type === "rectificativa") {
+    return RECTIFICATIVA_LABELS;
+  }
+  return FACTURA_LABELS;
 }

@@ -76,7 +76,15 @@ function totalsAreConsistent(document: InvoiceDocument, totals: CalculatedTotals
   );
 }
 
-export function useFacturarForm(initialRecordId?: string, initialTemplateProfileId?: string, initialDuplicateFromRecordId?: string) {
+export function useFacturarForm(
+  initialRecordId?: string,
+  initialTemplateProfileId?: string,
+  initialDuplicateFromRecordId?: string,
+  initialRectifyFromRecordId?: string,
+  initialRectifyMode?: string,
+  initialRectifyReason?: string,
+  initialRectifyAnnulment?: boolean,
+) {
   const [recordIdInput, setRecordIdInput] = useState("");
   const [serverRecordId, setServerRecordId] = useState("");
   const [numberAvailabilityText, setNumberAvailabilityText] = useState("");
@@ -109,6 +117,8 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
   const bootstrappedTemplateProfileRef = useRef("");
   const bootstrappedDuplicateFromRef = useRef("");
   const duplicatedFromRef = useRef(false);
+  const rectifiedFromRef = useRef(false);
+  const bootstrappedRectifyFromRef = useRef("");
   const lastSavedSnapshotRef = useRef<InvoiceDocument | null>(null);
 
   const form = useForm<InvoiceDocument>({
@@ -395,7 +405,7 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
       .filter(
         (item) =>
           isTemplateProfileInScope(String(item.templateProfileId || "").trim(), sessionScope) &&
-          (item.type === "factura" || item.type === "presupuesto") &&
+          (item.type === "factura" || item.type === "presupuesto" || item.type === "rectificativa") &&
           sameClientName(String(item.clientName || ""), name),
       )
       .slice()
@@ -417,7 +427,7 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
           type: item.type,
           issueDate,
           number: numberLabel,
-          typeLabel: typeLabel || (item.type === "presupuesto" ? "Presupuesto" : "Factura"),
+          typeLabel: typeLabel || (item.type === "presupuesto" ? "Presupuesto" : item.type === "rectificativa" ? "Rectificativa" : "Factura"),
           totalAmount,
           label: `${numberLabel} · ${clientLabel} · ${dateLabel}${typeLabel ? ` · ${typeLabel}` : ""}${totalLabel ? ` · ${totalLabel} €` : ""}`,
         };
@@ -435,7 +445,7 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
     const hasTemplateLayout = Boolean(String(watched.templateLayout || "").trim());
     const emitterComplete = hasTemplateProfile && hasTemplateLayout;
 
-    const documentTypeReady = watched.type === "factura" || watched.type === "presupuesto";
+    const documentTypeReady = watched.type === "factura" || watched.type === "presupuesto" || watched.type === "rectificativa";
 
     const documentComplete =
       documentTypeReady &&
@@ -457,14 +467,15 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
       const quantity = Number(item.quantity ?? 0);
       const unitPrice = Number(item.unitPrice ?? 0);
       const lineAmount = quantity * unitPrice;
+      const isRectification = watched.type === "rectificativa";
       return Boolean(
         description &&
         Number.isFinite(quantity) &&
         Number.isFinite(unitPrice) &&
         quantity > 0 &&
-        unitPrice >= 0 &&
+        (isRectification ? unitPrice !== 0 : unitPrice >= 0) &&
         Number.isFinite(lineAmount) &&
-        lineAmount > 0,
+        (isRectification ? lineAmount !== 0 : lineAmount > 0),
       );
     });
     // En modo por bruto basta un concepto: el importe va en el bruto manual.
@@ -787,6 +798,7 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
       }
 
       if (!usesManualGross) {
+        const isRectification = normalized.type === "rectificativa";
         const hasAmountLine = normalized.items.some((item) => {
           const description = String(item.description || item.concept || "").trim();
           const quantity = Number(item.quantity ?? 0);
@@ -797,9 +809,9 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
             Number.isFinite(quantity) &&
             Number.isFinite(unitPrice) &&
             quantity > 0 &&
-            unitPrice >= 0 &&
+            (isRectification ? unitPrice !== 0 : unitPrice >= 0) &&
             Number.isFinite(lineAmount) &&
-            lineAmount > 0,
+            (isRectification ? lineAmount !== 0 : lineAmount > 0),
           );
         });
         if (!hasAmountLine) {
@@ -876,6 +888,55 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
         setNumberAvailabilityText("Duplicada. Edita el número y guarda para crear nuevo documento.");
         setNumberAvailabilityTone("neutral");
       }
+
+      // Rectificar: parte de la factura original y genera un borrador de rectificativa.
+      const safeRectFrom = String(initialRectifyFromRecordId || "").trim();
+      if (safeRectFrom && !rectifiedFromRef.current && recordId === safeRectFrom) {
+        rectifiedFromRef.current = true;
+        const today = new Date().toISOString().slice(0, 10);
+        const annulment = Boolean(initialRectifyAnnulment);
+        const mode = initialRectifyMode === "replacement" && !annulment ? "replacement" : "differences";
+        const reasonCode = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "other"].includes(String(initialRectifyReason || ""))
+          ? (String(initialRectifyReason) as InvoiceDocument["rectification"]["reasonCode"])
+          : "R1";
+        const items = annulment
+          ? mapped.items.map((item) => ({
+              ...item,
+              unitPrice: -Number(item.unitPrice || 0),
+              ...(item.lineTotal === undefined ? {} : { lineTotal: -Number(item.lineTotal) }),
+            }))
+          : mode === "differences"
+            // Por diferencias: se parte de los conceptos con importes a 0 para introducir solo el ajuste.
+            ? mapped.items.map((item) => ({ ...item, unitPrice: 0, lineTotal: undefined }))
+            : mapped.items;
+        const copy: InvoiceDocument = {
+          ...mapped,
+          type: "rectificativa",
+          number: "",
+          numberEnd: "",
+          issueDate: today,
+          items,
+          rectification: {
+            originalRecordId: recordId,
+            originalNumber: mapped.number,
+            originalIssueDate: mapped.issueDate,
+            mode,
+            reasonCode,
+            reasonText: "",
+            annulment,
+          },
+        };
+        setServerRecordId("");
+        setRecordIdInput("");
+        setOfficialOutputError(null);
+        form.reset(copy);
+        setNumberAvailabilityText(
+          annulment
+            ? "Rectificativa de anulación preparada. Revisa los importes y guarda."
+            : "Rectificativa por diferencias preparada. Los importes empiezan a 0: introduce solo el ajuste (puedes usar negativos) y guarda.",
+        );
+        setNumberAvailabilityTone("neutral");
+      }
     },
   });
 
@@ -908,6 +969,21 @@ export function useFacturarForm(initialRecordId?: string, initialTemplateProfile
     bootstrappedDuplicateFromRef.current = safeDupFrom;
     loadMutation.mutate(safeDupFrom);
   }, [initialDuplicateFromRecordId, loadMutation, sessionScope]);
+
+  useEffect(() => {
+    const safeRectifyFrom = String(initialRectifyFromRecordId || "").trim();
+    if (!safeRectifyFrom) {
+      return;
+    }
+    if (bootstrappedRectifyFromRef.current === safeRectifyFrom) {
+      return;
+    }
+    if (loadMutation.isPending) {
+      return;
+    }
+    bootstrappedRectifyFromRef.current = safeRectifyFrom;
+    loadMutation.mutate(safeRectifyFrom);
+  }, [initialRectifyFromRecordId, loadMutation, sessionScope]);
 
   useEffect(() => {
     const safeProfileId = String(initialTemplateProfileId || "").trim();

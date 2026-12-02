@@ -34,8 +34,18 @@ export const invoiceAccountingSchema = z.object({
   taxes: z.string().trim(),
 });
 
+export const documentRectificationSchema = z.object({
+  originalRecordId: z.string().trim(),
+  originalNumber: z.string().trim(),
+  originalIssueDate: z.string().trim(),
+  mode: z.enum(["differences", "replacement"]),
+  reasonCode: z.enum(["R1", "R2", "R3", "R4", "R5", "R6", "R7", "other"]),
+  reasonText: z.string().trim(),
+  annulment: z.boolean(),
+});
+
 export const invoiceDocumentSchema = z.object({
-  type: z.union([z.literal(""), z.literal("factura"), z.literal("presupuesto")]),
+  type: z.union([z.literal(""), z.literal("factura"), z.literal("presupuesto"), z.literal("rectificativa")]),
   templateProfileId: z.string().trim().min(1, "Falta el emisor (plantilla)."),
   tenantId: z.string().trim(),
   number: z.string().trim(),
@@ -45,6 +55,7 @@ export const invoiceDocumentSchema = z.object({
   dueDate: z.string().trim(),
   reference: z.string().trim(),
   projectName: z.string().trim(),
+  rectification: documentRectificationSchema,
   templateLayout: z.string().trim(),
   design: z.record(z.string(), z.unknown()),
   paymentMethod: z.string().trim(),
@@ -67,11 +78,52 @@ export const invoiceDocumentSchema = z.object({
   total: z.number(),
 })
   .superRefine((data, ctx) => {
-    if (data.type !== "factura" && data.type !== "presupuesto") {
+    if (data.type !== "factura" && data.type !== "presupuesto" && data.type !== "rectificativa") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Elige factura o presupuesto.",
+        message: "Elige factura, presupuesto o rectificativa.",
         path: ["type"],
+      });
+    }
+
+    if (data.type === "rectificativa") {
+      if (!data.rectification.originalNumber.trim()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Indica el número de la factura original.",
+          path: ["rectification", "originalNumber"],
+        });
+      }
+      if (!data.rectification.originalIssueDate.trim()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Indica la fecha de la factura original.",
+          path: ["rectification", "originalIssueDate"],
+        });
+      }
+      if (data.rectification.reasonCode === "other" && !data.rectification.reasonText.trim()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Describe el motivo de la rectificación.",
+          path: ["rectification", "reasonText"],
+        });
+      }
+    } else {
+      data.items.forEach((item, index) => {
+        if (item.unitPrice < 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Los importes negativos solo se permiten en facturas rectificativas.",
+            path: ["items", index, "unitPrice"],
+          });
+        }
+        if (item.lineTotal !== undefined && item.lineTotal < 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Los importes negativos solo se permiten en facturas rectificativas.",
+            path: ["items", index, "lineTotal"],
+          });
+        }
       });
     }
     if (!data.accounting.status) {

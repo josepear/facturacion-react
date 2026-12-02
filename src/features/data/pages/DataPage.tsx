@@ -232,7 +232,11 @@ export function DataPage() {
   }, [historyItems, filterYear, effectiveFilterProfile, filterQuarters, searchText]);
 
   const filteredInvoices = useMemo(
-    () => filteredDocumentRows.filter((i) => String(i.type || "").trim().toLowerCase() === "factura"),
+    () =>
+      filteredDocumentRows.filter((i) => {
+        const type = String(i.type || "").trim().toLowerCase();
+        return type === "factura" || type === "rectificativa";
+      }),
     [filteredDocumentRows],
   );
 

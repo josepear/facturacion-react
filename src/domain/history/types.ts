@@ -10,7 +10,7 @@ export type EmailSendRecord = {
 
 export type HistoryInvoice = {
   recordId: string;
-  type: "factura" | "presupuesto";
+  type: "factura" | "presupuesto" | "rectificativa";
   typeLabel: string;
   number: string;
   clientName: string;
@@ -22,4 +22,14 @@ export type HistoryInvoice = {
   templateProfileLabel: string;
   /** Último envío por Gmail registrado por el servidor (puede no existir). */
   gmailLastSend?: EmailSendRecord | null;
+  /** Datos de rectificación (solo en tipo `rectificativa`). */
+  rectification?: {
+    originalRecordId: string;
+    originalNumber: string;
+    originalIssueDate: string;
+    mode: string;
+    reasonCode: string;
+    reasonText: string;
+    annulment: boolean;
+  } | null;
 };

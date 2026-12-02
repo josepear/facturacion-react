@@ -1,6 +1,20 @@
 /** En borrador el usuario debe elegir explícitamente en Facturar. */
-export type DocumentType = "" | "factura" | "presupuesto";
+export type DocumentType = "" | "factura" | "presupuesto" | "rectificativa";
 export type TotalsBasis = "items" | "gross";
+
+export type RectificationMode = "differences" | "replacement";
+export type RectificationReasonCode = "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "other";
+
+/** Datos de una factura rectificativa (referencia a la original, motivo y modalidad). */
+export type DocumentRectification = {
+  originalRecordId: string;
+  originalNumber: string;
+  originalIssueDate: string;
+  mode: RectificationMode;
+  reasonCode: RectificationReasonCode;
+  reasonText: string;
+  annulment: boolean;
+};
 
 export type InvoiceItem = {
   concept: string;
@@ -55,6 +69,8 @@ export type InvoiceDocument = {
   reference: string;
   /** Nombre del proyecto al que se factura/presupuesta (se imprime en la plantilla). */
   projectName: string;
+  /** Datos de rectificación (solo informativo salvo en tipo `rectificativa`). */
+  rectification: DocumentRectification;
   templateLayout: string;
   /** Datos visuales legacy (tipografias, colores, medidas, etc.). */
   design: InvoiceDocumentDesign;

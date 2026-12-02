@@ -29,6 +29,7 @@ import { isTemplateProfileInScope } from "@/features/shared/lib/sessionScope";
 import { CLOSE, SAVE, savePending } from "@/features/shared/lib/uiActionCopy";
 import { InvoicePreviewListTrigger } from "@/features/shared/components/RecordListPreviewTriggers";
 import { ACCOUNTING_STATUS_OPTIONS } from "@/features/shared/lib/accountingStatusOptions";
+import { RECTIFICATION_REASON_OPTIONS } from "@/features/shared/lib/rectificationOptions";
 import { TEMPLATE_LAYOUT_OPTIONS } from "@/features/shared/lib/templateLayoutOptions";
 import {
   archiveDocument,
@@ -89,6 +90,10 @@ export function FacturarPage() {
   const initialRecordId = String(searchParams.get("recordId") || "").trim();
   const initialTemplateProfileId = String(searchParams.get("templateProfileId") || "").trim();
   const initialDuplicateFromRecordId = String(searchParams.get("duplicateFrom") || "").trim();
+  const initialRectifyFromRecordId = String(searchParams.get("rectify") || "").trim();
+  const initialRectifyMode = String(searchParams.get("mode") || "").trim();
+  const initialRectifyReason = String(searchParams.get("reason") || "").trim();
+  const initialRectifyAnnulment = searchParams.get("annulment") === "1";
   const {
     form,
     submit,
@@ -139,7 +144,15 @@ export function FacturarPage() {
     draftRestored,
     restoreDraft,
     discardDraft,
-  } = useFacturarForm(initialRecordId, initialTemplateProfileId, initialDuplicateFromRecordId);
+  } = useFacturarForm(
+    initialRecordId,
+    initialTemplateProfileId,
+    initialDuplicateFromRecordId,
+    initialRectifyFromRecordId,
+    initialRectifyMode,
+    initialRectifyReason,
+    initialRectifyAnnulment,
+  );
 
   const autoOpenModuleId = useMemo(
     () => autoOpenFacturarWorkflowTarget(workflowChecklist),
@@ -721,6 +734,7 @@ export function FacturarPage() {
                   <option value="">Elegir tipo…</option>
                   <option value="factura">Factura</option>
                   <option value="presupuesto">Presupuesto</option>
+                  <option value="rectificativa">Factura rectificativa</option>
                 </Select>
               </Field>
               <Field label="Número">
@@ -777,6 +791,58 @@ export function FacturarPage() {
                 <Input placeholder="Nombre del proyecto al que facturas" {...register("projectName")} />
               </Field>
             </div>
+
+            {watch("type") === "rectificativa" ? (
+              <section className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/20">
+                <p className="text-sm font-semibold text-foreground">Factura rectificativa</p>
+                <p className="mt-1 text-xs text-informative">
+                  Referencia la factura original. En «por diferencias» deja solo el ajuste; puedes usar importes
+                  negativos. En «por sustitución» corrige los importes completos. La factura original se conserva.
+                </p>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <Field label="Factura original (número)" error={errors.rectification?.originalNumber?.message}>
+                    <Input placeholder="FACT_…" {...register("rectification.originalNumber")} />
+                  </Field>
+                  <Field label="Fecha original" error={errors.rectification?.originalIssueDate?.message}>
+                    <Input type="date" {...register("rectification.originalIssueDate")} />
+                  </Field>
+                  <Field label="Modalidad">
+                    <Select
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      {...register("rectification.mode")}
+                    >
+                      <option value="differences">Por diferencias (abono)</option>
+                      <option value="replacement">Por sustitución (completa)</option>
+                    </Select>
+                  </Field>
+                  <Field label="Motivo">
+                    <Select
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      {...register("rectification.reasonCode")}
+                    >
+                      {RECTIFICATION_REASON_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <Field label="Detalle del motivo" error={errors.rectification?.reasonText?.message}>
+                      <Input
+                        placeholder="Obligatorio si eliges «Otro»"
+                        {...register("rectification.reasonText")}
+                      />
+                    </Field>
+                  </div>
+                  <label className="flex items-center gap-2 self-end text-sm">
+                    <input type="checkbox" {...register("rectification.annulment")} />
+                    <span>Anulación total</span>
+                  </label>
+                  <input type="hidden" {...register("rectification.originalRecordId")} />
+                </div>
+              </section>
+            ) : null}
 
             <details className="group mt-2">
               <summary className="cursor-pointer select-none text-informative hover:text-foreground list-none flex items-center gap-1">

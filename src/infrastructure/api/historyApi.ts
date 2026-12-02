@@ -5,6 +5,8 @@ import { mapHistoryInvoiceDtosToDomain } from "@/infrastructure/mappers/historyI
 
 export async function fetchHistoryInvoices(): Promise<HistoryInvoice[]> {
   const payload = await request<HistoryInvoicesResponseDto>("/api/history");
-  const raw = (payload.items ?? []).filter((item) => item.type === "factura" || item.type === "presupuesto");
+  const raw = (payload.items ?? []).filter(
+    (item) => item.type === "factura" || item.type === "presupuesto" || item.type === "rectificativa",
+  );
   return mapHistoryInvoiceDtosToDomain(raw);
 }
