@@ -337,10 +337,15 @@ export function FacturarPage() {
   const gmailConnected = Boolean(gmailStatusQuery.data?.connected);
 
   const numberAvailabilityQuery = useQuery({
-    queryKey: ["number-availability", debouncedNumber, templateProfileIdForGmail, storageScopeVersion],
+    queryKey: ["number-availability", debouncedNumber, templateProfileIdForGmail, storageScopeVersion, typeWatched],
     queryFn: () => {
       const storageScope = localStorage.getItem("facturacion-storage-scope") === "sandbox" ? "sandbox" : undefined;
-      return checkDocumentNumberAvailability(debouncedNumber, templateProfileIdForGmail, storageScope);
+      return checkDocumentNumberAvailability(
+        debouncedNumber,
+        templateProfileIdForGmail,
+        storageScope,
+        String(typeWatched || ""),
+      );
     },
     enabled: Boolean(debouncedNumber && templateProfileIdForGmail),
     staleTime: 30_000,
@@ -1078,6 +1083,15 @@ export function FacturarPage() {
             workflowModuleId="concepts"
             stacked
           >
+            {typeWatched === "rectificativa" ? (
+              <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-foreground dark:border-amber-900 dark:bg-amber-950/20">
+                {watch("rectification.mode") === "replacement"
+                  ? "Rectificativa por sustitución: corrige los importes completos de las líneas."
+                  : watch("rectification.annulment")
+                    ? "Anulación total: las líneas ya están en negativo. Revisa los importes y guarda."
+                    : "Rectificativa por diferencias: los importes empiezan a 0. Escribe solo el ajuste en cada línea (puede ser negativo)."}
+              </p>
+            ) : null}
             <div className="grid gap-4">
               {String(serverRecordId || "").trim() ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/20 px-3 py-2 text-sm">

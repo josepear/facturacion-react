@@ -136,8 +136,13 @@ export async function checkDocumentNumberAvailability(
   number: string,
   templateProfileId: string,
   storageScope?: string,
+  type?: string,
 ): Promise<{ available: boolean; conflictRecordId?: string }> {
   const params = new URLSearchParams({ number, templateProfileId });
+  const safeType = String(type || "").trim();
+  if (safeType) {
+    params.set("type", safeType);
+  }
   if (storageScope === "sandbox") {
     params.set("storageScope", "sandbox");
   }

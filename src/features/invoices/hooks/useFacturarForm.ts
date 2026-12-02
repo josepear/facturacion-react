@@ -201,7 +201,7 @@ export function useFacturarForm(
     if (!issueDate) {
       return;
     }
-    if (watched.type !== "factura" && watched.type !== "presupuesto") {
+    if (watched.type !== "factura" && watched.type !== "presupuesto" && watched.type !== "rectificativa") {
       return;
     }
     const invoiceNumberTag = String(
@@ -217,9 +217,14 @@ export function useFacturarForm(
           if (form.getFieldState("number").isDirty) {
             return;
           }
-          const docType = watched.type === "presupuesto" ? "presupuesto" : "factura";
+          const numberingType =
+            watched.type === "presupuesto"
+              ? "presupuesto"
+              : watched.type === "rectificativa"
+                ? "rectificativa"
+                : "factura";
           const number = await getNextNumber({
-            type: docType,
+            type: numberingType,
             issueDate,
             series: String(watched.series || "").trim(),
             templateProfileId: profileId,
@@ -501,7 +506,7 @@ export function useFacturarForm(
         tip: documentComplete
           ? "Datos base de documento completos."
           : !documentTypeReady
-            ? "Elige tipo de documento (factura o presupuesto)."
+            ? "Elige tipo de documento (factura, presupuesto o rectificativa)."
             : "Faltan número o fecha de emisión.",
       },
       client: {
@@ -711,8 +716,8 @@ export function useFacturarForm(
     mutationFn: async () => {
       ensureDefaults();
       const draft = form.getValues();
-      if (draft.type !== "factura" && draft.type !== "presupuesto") {
-        throw new Error("Selecciona factura o presupuesto antes de pedir el número.");
+      if (draft.type !== "factura" && draft.type !== "presupuesto" && draft.type !== "rectificativa") {
+        throw new Error("Selecciona factura, presupuesto o rectificativa antes de pedir el número.");
       }
       if (!draft.templateProfileId) {
         throw new Error("Selecciona emisor antes de pedir el número.");
@@ -740,8 +745,8 @@ export function useFacturarForm(
   const checkAvailabilityMutation = useMutation({
     mutationFn: async () => {
       const draft = form.getValues();
-      if (draft.type !== "factura" && draft.type !== "presupuesto") {
-        throw new Error("Selecciona factura o presupuesto para validar el número.");
+      if (draft.type !== "factura" && draft.type !== "presupuesto" && draft.type !== "rectificativa") {
+        throw new Error("Selecciona factura, presupuesto o rectificativa para validar el número.");
       }
       if (!draft.templateProfileId) {
         throw new Error("Selecciona emisor para validar número.");

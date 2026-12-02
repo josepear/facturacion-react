@@ -139,8 +139,10 @@ derivada al existir una rectificativa que la referencia.
 1. **Historial** → en una factura, botón **«Rectificar»**.
 2. Elige modalidad, motivo y, si procede, **Anulación total** → **Crear borrador**.
 3. Se abre **Facturar** con un borrador de rectificativa (copia de la original; en anulación, con
-los importes en negativo). Revisa líneas (se permiten negativos solo aquí), guarda y, si quieres,
-envía por Gmail.
+los importes en negativo). El **número `REC` se sugiere solo**. En «por diferencias» los importes
+empiezan a **0**: escribe el ajuste en las líneas (puede ser negativo). Cuando Emisor, Documento,
+Cliente, Conceptos y Fiscalidad están en verde, se habilita **Guardar documento**; después puedes
+enviarla por Gmail.
 4. También se puede crear desde Facturar eligiendo el tipo **«Factura rectificativa»** y rellenando
 la tarjeta de rectificación (número y fecha originales, modalidad, motivo).
 
