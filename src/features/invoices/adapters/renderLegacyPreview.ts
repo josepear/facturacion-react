@@ -1,6 +1,6 @@
 import { isPerPersonUnitLabel } from "@/domain/document/perPersonPricing";
 import type { InvoiceDocument, InvoiceItem } from "@/domain/document/types";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatNumber } from "@/lib/utils";
 
 type FinanceCell = {
   label: string;
@@ -72,7 +72,7 @@ function formatLineAmountLabel(
   const perPerson = isPerPersonUnitLabel(item.unitLabel);
   const hideSubtotal = Boolean(item.hidePerPersonSubtotalInBudget);
   if (perPerson && quantity > 0 && unitPrice > 0) {
-    const qtyLabel = quantity.toLocaleString("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const qtyLabel = formatNumber(quantity, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
     if (hideSubtotal) {
       return `${qtyLabel} comensales · ${formatCurrency(unitPrice)} / persona`;
     }

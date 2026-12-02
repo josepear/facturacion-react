@@ -20,6 +20,7 @@ import {
   type HistoricalExpensePreviewRow,
 } from "@/infrastructure/api/historicalImportApi";
 import { getErrorMessageFromUnknown } from "@/infrastructure/api/httpClient";
+import { formatNumber } from "@/lib/utils";
 
 type TemplateProfileOption = {
   id: string;
@@ -600,7 +601,7 @@ export function DataHistoricalImportPanel({ templateProfiles }: DataHistoricalIm
                                 <td className="p-2">{row.client || "—"}</td>
                                 <td className="p-2">{row.concept || "—"}</td>
                                 <td className="p-2 text-right tabular-nums">
-                                  {typeof row.total === "number" ? row.total.toFixed(2) : "—"}
+                                  {typeof row.total === "number" ? formatNumber(Number(row.total), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
                                 </td>
                               </tr>
                             ))}
@@ -663,7 +664,7 @@ export function DataHistoricalImportPanel({ templateProfiles }: DataHistoricalIm
                                     <td className="p-2">{row.quarter || "—"}</td>
                                     <td className="p-2">{row.deductibleLabel || (row.deductible ? "Si" : "No")}</td>
                                     <td className="p-2 text-right tabular-nums">
-                                      {typeof row.total === "number" ? row.total.toFixed(2) : "—"}
+                                      {typeof row.total === "number" ? formatNumber(Number(row.total), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
                                     </td>
                                   </tr>
                                 );

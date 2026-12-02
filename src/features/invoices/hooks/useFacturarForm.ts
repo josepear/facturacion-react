@@ -18,6 +18,7 @@ import { fetchClients } from "@/infrastructure/api/clientsApi";
 import { getAuthToken } from "@/infrastructure/api/httpClient";
 import { useSessionQuery } from "@/features/shared/hooks/useSessionQuery";
 import { isTemplateProfileInScope, resolveSessionScope } from "@/features/shared/lib/sessionScope";
+import { formatNumber } from "@/lib/utils";
 import { fetchDocumentDetail, fetchRuntimeConfig, saveDocument } from "@/infrastructure/api/documentsApi";
 import { getDocLabels } from "@/features/invoices/lib/docTypeLabels";
 import { clearDraft, loadDraft, loadDraftMeta, saveDraft, type DraftMeta } from "@/features/invoices/lib/draftStorage";
@@ -388,7 +389,7 @@ export function useFacturarForm(
           const clientLabel = String(item.clientName || "").trim() || "sin cliente";
           const typeLabel = String(item.typeLabel || item.type || "").trim();
           const totalLabel = Number.isFinite(Number(item.total))
-            ? Number(item.total).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            ? formatNumber(Number(item.total), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
             : "";
           return {
             recordId: item.recordId,
@@ -423,7 +424,7 @@ export function useFacturarForm(
         const clientLabel = String(item.clientName || "").trim() || "sin cliente";
         const typeLabel = String(item.typeLabel || item.type || "").trim();
         const totalLabel = Number.isFinite(Number(item.total))
-          ? Number(item.total).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          ? formatNumber(Number(item.total), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
           : "";
         const totalNum = Number(item.total);
         const totalAmount = Number.isFinite(totalNum) ? totalNum : null;
@@ -637,7 +638,7 @@ export function useFacturarForm(
         const clientLabel = String(item.clientName || "").trim() || "sin cliente";
         const typeLabel = String(item.typeLabel || item.type || "").trim();
         const totalLabel = Number.isFinite(Number(item.total))
-          ? Number(item.total).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          ? formatNumber(Number(item.total), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
           : "";
         return {
           recordId: item.recordId,

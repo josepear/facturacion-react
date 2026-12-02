@@ -12,7 +12,7 @@ import {
   unitLabelAfterDisablingPerPerson,
 } from "@/domain/document/perPersonPricing";
 import type { InvoiceDocument } from "@/domain/document/types";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatNumber } from "@/lib/utils";
 import { ConceptLibraryDialog } from "@/features/invoices/components/ConceptLibraryDialog";
 import type { LibraryConcept } from "@/features/invoices/lib/conceptLibrary";
 
@@ -290,8 +290,8 @@ export function InvoiceItemsTable({
         const perPersonHint =
           isPerPerson && quantity > 0 && unitPrice > 0
             ? hideSubtotal
-              ? `${quantity.toLocaleString("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} comensales - ${formatCurrency(unitPrice)} / persona`
-              : `${quantity.toLocaleString("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} comensales x ${formatCurrency(unitPrice)} = ${formatCurrency(quantity * unitPrice)}`
+              ? `${formatNumber(quantity, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} comensales - ${formatCurrency(unitPrice)} / persona`
+              : `${formatNumber(quantity, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} comensales x ${formatCurrency(unitPrice)} = ${formatCurrency(quantity * unitPrice)}`
             : isPerPerson
               ? "Introduce comensales y precio por persona para calcular el subtotal de esta linea."
               : null;

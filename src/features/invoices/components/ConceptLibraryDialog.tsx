@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { formatNumber } from "@/lib/utils";
 import {
   addConcept,
   deleteConcept,
@@ -185,7 +186,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
                       <span className="font-medium text-foreground">{c.concept}</span>
                       {c.unitPrice !== null ? (
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {c.unitPrice.toLocaleString("es-ES", { minimumFractionDigits: 2 })} EUR
+                          {formatNumber(c.unitPrice, { minimumFractionDigits: 2 })} EUR
                         </span>
                       ) : null}
                     </div>
