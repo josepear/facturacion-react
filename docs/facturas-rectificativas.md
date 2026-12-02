@@ -1,8 +1,8 @@
 # Facturas rectificativas: análisis y propuesta
 
-Estado: **propuesta** (no implementado). Basado en la normativa española (RD 1619/2012, Ley 37/1992
-y normativa canaria de IGIC) y en las capacidades actuales de la app. **Validar los motivos y el
-criterio fiscal con la asesora antes de fijarlo.**
+Estado: **implementado (v1)**. Basado en la normativa española (RD 1619/2012, Ley 37/1992
+y normativa canaria de IGIC) y en las capacidades de la app. **Validar los motivos y el criterio
+fiscal con la asesora.**
 
 ## Qué hay hoy en la app
 
@@ -123,19 +123,41 @@ type InvoiceDocument = {
 - Si la original ya está rectificada por sustitución, avisar antes de otra.
 - Permisos: mismos que facturar (emisor/tenant); admin puede cualquiera.
 
-## Decisiones pendientes
+## Decisiones aplicadas en la v1
 
-1. ¿Se implementan **ambas modalidades** (diferencias + sustitución) o solo diferencias?
-   *Recomendado: ambas, diferencias por defecto.*
-2. Prefijo de numeración: **`REC`** por defecto (configurable por emisor).
-3. ¿La original pasa automáticamente a «RECTIFICADA»? *Recomendado: sí, con enlace.*
-4. Motivos y criterio de IGIC: confirmar con la asesora.
+1. Se implementan **ambas modalidades** (diferencias por defecto + sustitución) y la **anulación
+total** (casilla que pone los importes en negativo y marca «Anulación» en el documento).
+2. Numeración **propia** por emisor: prefijo `REC` + tag del perfil → `REC_<TAG>_1-2026`,
+con secuencia separada de las facturas.
+3. La factura original **no se modifica**; en Historial se muestra «Rectificada por …» de forma
+derivada al existir una rectificativa que la referencia.
+4. Las rectificativas se guardan en la carpeta de facturas y su tipo va en el JSON.
+5. Motivos R1–R7 + «Otro» con texto obligatorio.
 
-## Alcance técnico estimado
+## Cómo se usa
 
-- Dominio/Zod y mappers.
-- Numeración del backend (tag y serie propios).
-- `document-core.mjs` + `print.css` (bloque de rectificación en las 3 plantillas).
-- Facturar (botón/diálogo, importes negativos permitidos solo aquí).
-- Historial (tipo, enlaces, estado).
-- Tests: numeración, guardado, render, negativos, permisos y no-rectificación de presupuestos.
+1. **Historial** → en una factura, botón **«Rectificar»**.
+2. Elige modalidad, motivo y, si procede, **Anulación total** → **Crear borrador**.
+3. Se abre **Facturar** con un borrador de rectificativa (copia de la original; en anulación, con
+los importes en negativo). Revisa líneas (se permiten negativos solo aquí), guarda y, si quieres,
+envía por Gmail.
+4. También se puede crear desde Facturar eligiendo el tipo **«Factura rectificativa»** y rellenando
+la tarjeta de rectificación (número y fecha originales, modalidad, motivo).
+
+## Ficheros principales
+
+- Backend: `public/modules/document-core.mjs` (tipo, normalización, aviso, totales con negativos),
+  `public/print.css` (`.rectification-notice`), `server.mjs` (numeración `REC`, tipo, historial,
+  archivo por ejercicio y libro del asesor).
+- React: `domain/document/{types,schemas,defaults}.ts`, `documentMapper.ts`,
+  `useFacturarForm.ts` (borrador de rectificación), `FacturarPage.tsx` (tipo y tarjeta),
+  `HistoryPage.tsx` (botón y diálogo), `rectificationOptions.ts`, `docTypeLabels.ts`,
+  `historyApi`/DTO/mapper.
+- Tests: `tests/document-rectificativa.test.mjs`, `tests/rectificativa-numbering.test.mjs`
+  (backend) y `src/domain/document/rectificativa.test.ts` (React).
+
+## Pendiente / a validar
+
+- Criterio fiscal de IGIC y plazos con la asesora.
+- Posible código de motivo adicional si la asesora usa otros.
+- Envío masivo de rectificativas por Gmail (hoy, una a una).
