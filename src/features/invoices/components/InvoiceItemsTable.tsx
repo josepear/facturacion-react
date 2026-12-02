@@ -278,12 +278,12 @@ export function InvoiceItemsTable({
       </div>
 
       <div className="mb-1 hidden gap-3 px-1 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-12 sm:items-end">
-        <div className={isManualGrossMode ? "sm:col-span-11" : "sm:col-span-5"}>Concepto</div>
+        <div className={isManualGrossMode ? "min-w-0 sm:col-span-11" : "min-w-0 sm:col-span-5"}>Concepto</div>
         {isManualGrossMode ? null : (
           <>
-            <div className="sm:col-span-2">Comensales</div>
-            <div className="sm:col-span-2">EUR x persona</div>
-            <div className="sm:col-span-2 text-right">Total linea</div>
+            <div className="min-w-0 sm:col-span-2">Comensales</div>
+            <div className="min-w-0 sm:col-span-2">EUR x persona</div>
+            <div className="min-w-0 sm:col-span-2 text-right">Total linea</div>
             <div className="sm:col-span-1" aria-hidden />
           </>
         )}
@@ -347,8 +347,8 @@ export function InvoiceItemsTable({
             {!isExpanded ? null : (
               <>
                 <input type="hidden" {...register(`items.${index}.unitLabel`)} />
-                <div className="grid gap-3 sm:grid-cols-12 sm:items-end sm:gap-3">
-                  <div className="sm:col-span-5">
+                <div className="grid min-w-0 gap-3 sm:grid-cols-12 sm:items-end sm:gap-3">
+                  <div className="min-w-0 sm:col-span-5">
                     <label className="grid gap-1 text-xs">
                       <span className="sm:sr-only">Concepto</span>
                       <div className="flex gap-1">
@@ -414,7 +414,7 @@ export function InvoiceItemsTable({
                     {perPersonHint ? <p className="mt-1 text-xs text-muted-foreground">{perPersonHint}</p> : null}
                   </div>
                   {isManualGrossMode ? null : (
-                  <div className="sm:col-span-2">
+                  <div className="min-w-0 sm:col-span-2">
                     <label className="grid gap-1 text-xs">
                       <span className="sm:sr-only">{isPerPerson ? "Comensales" : "Cant."}</span>
                       <Input
@@ -440,7 +440,7 @@ export function InvoiceItemsTable({
                   </div>
                   )}
                   {isManualGrossMode ? null : (
-                  <div className="sm:col-span-2">
+                  <div className="min-w-0 sm:col-span-2">
                     <label className="grid gap-1 text-xs">
                       <span className="sm:sr-only">{isPerPerson ? "EUR x persona" : "Precio"}</span>
                       <Input type="number" step="0.01" {...register(`items.${index}.unitPrice`, { valueAsNumber: true })} />
@@ -448,7 +448,7 @@ export function InvoiceItemsTable({
                   </div>
                   )}
                   {isManualGrossMode ? null : (
-                  <div className="sm:col-span-2">
+                  <div className="min-w-0 sm:col-span-2">
                     <label className="grid gap-1 text-xs">
                       <span className="sm:sr-only">Total linea</span>
                       <Input
@@ -469,7 +469,7 @@ export function InvoiceItemsTable({
                     </label>
                   </div>
                   )}
-                  <div className="flex sm:col-span-1 sm:justify-end">
+                  <div className="flex min-w-0 sm:col-span-1 sm:justify-end">
                     <span className="text-xs text-muted-foreground">Linea {index + 1}</span>
                   </div>
                 </div>

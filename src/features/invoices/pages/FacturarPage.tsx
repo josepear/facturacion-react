@@ -651,8 +651,8 @@ export function FacturarPage() {
             workflowModuleId="emitter"
             stacked
           >
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="grid gap-2 text-sm">
+            <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
+              <label className="grid min-w-0 gap-2 text-sm">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">Emisor</span>
                   {selectedTemplateProfile ? (
@@ -730,7 +730,7 @@ export function FacturarPage() {
             workflowModuleId="document"
             stacked
           >
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
               <Field label="Tipo" error={errors.type?.message}>
                 <Select
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -804,7 +804,7 @@ export function FacturarPage() {
                   Referencia la factura original. En «por diferencias» deja solo el ajuste; puedes usar importes
                   negativos. En «por sustitución» corrige los importes completos. La factura original se conserva.
                 </p>
-                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
                   <Field label="Factura original (número)" error={errors.rectification?.originalNumber?.message}>
                     <Input placeholder="FACT_…" {...register("rectification.originalNumber")} />
                   </Field>
@@ -877,7 +877,7 @@ export function FacturarPage() {
                     {numberAvailabilityText}
                   </p>
                 ) : null}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
                   <Field label="Serie" hint="Opcional. Separa secuencias de numeración (ej: A, RECT, 2025).">
                     <Input placeholder="Opcional" {...register("series")} />
                   </Field>
@@ -1014,7 +1014,7 @@ export function FacturarPage() {
                 <span className="transition-transform group-open:rotate-90">▶</span>
                 <span>Más datos del cliente (nombre, NIF, dirección, contacto…)</span>
               </summary>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div className="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
                 <Field label="Nombre cliente" error={errors.client?.name?.message}>
                   <Input
                     list="client-options"

@@ -52,7 +52,7 @@ export function WorkflowModule({
       <section
         data-workflow-module={workflowModuleId}
         className={cn(
-          "bg-muted/45 text-card-foreground transition-[background-color] duration-300 ease-out motion-reduce:duration-150",
+          "min-w-0 bg-muted/45 text-card-foreground transition-[background-color] duration-300 ease-out motion-reduce:duration-150",
           "rounded-none border-0 shadow-none",
         )}
       >
@@ -71,7 +71,7 @@ export function WorkflowModule({
           id={panelId}
           role="region"
           aria-labelledby={headerId}
-          className="border-t border-border/60 p-2.5 pt-3 sm:p-4 sm:pt-3"
+          className="min-w-0 border-t border-border/60 p-2.5 pt-3 sm:p-4 sm:pt-3"
         >
           {children}
         </div>
@@ -83,7 +83,7 @@ export function WorkflowModule({
     <section
       data-workflow-module={workflowModuleId}
       className={cn(
-        "text-card-foreground",
+        "min-w-0 text-card-foreground",
         stacked
           ? cn(
               "rounded-none border-0 bg-transparent shadow-none",

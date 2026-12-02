@@ -9,7 +9,7 @@ type FieldProps = {
 
 export function Field({ label, error, children, hint }: FieldProps) {
   return (
-    <label className="grid w-full gap-2 self-start text-sm content-start">
+    <label className="grid w-full min-w-0 gap-2 self-start text-sm content-start">
       <span className="font-medium">{label}</span>
       {/* Un solo hijo en la rejilla del label: evita que Fragmentos (p. ej. input + aviso) abran filas extra y desalineen respecto a otros campos */}
       <div className="grid min-w-0 w-full gap-1">{children}</div>
