@@ -108,16 +108,15 @@ describe("Asesor pages session scope", () => {
     render(<AsesorResumenPage />, { wrapper: createPageWrapper() });
 
     await waitFor(() => {
-      const btn = screen.getByRole("button", { name: /abrir resumen asesor/i });
-      expect((btn as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByText(/sin emisores asignados en tu sesión/i)).toBeTruthy();
     });
   });
 
-  it("AsesorResumen: editor con emisor en scope habilita el botón", async () => {
+  it("AsesorResumen: editor con emisor en scope habilita el resumen", async () => {
     render(<AsesorResumenPage />, { wrapper: createPageWrapper() });
 
     await waitFor(() => {
-      const btn = screen.getByRole("button", { name: /abrir resumen asesor/i });
+      const btn = screen.getByRole("button", { name: /generar enlace/i });
       expect((btn as HTMLButtonElement).disabled).toBe(false);
     });
   });

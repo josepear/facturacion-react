@@ -35,7 +35,7 @@ import { fetchRuntimeConfig } from "@/infrastructure/api/documentsApi";
 import { fetchExpenses } from "@/infrastructure/api/expensesApi";
 import { fetchHistoryInvoices } from "@/infrastructure/api/historyApi";
 import { getErrorMessageFromUnknown } from "@/infrastructure/api/httpClient";
-import { cn, formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 
 type ProfileOption = { id: string; label?: string; colorKey?: string };
 
