@@ -85,6 +85,8 @@ export type InvoiceDocument = {
   design: InvoiceDocumentDesign;
   paymentMethod: string;
   bankAccount: string;
+  /** Si true y el documento es rectificativa, no se imprime la cuenta bancaria en la factura. */
+  hideBankAccount?: boolean;
   accounting: DocumentAccounting;
   client: DocumentClient;
   items: InvoiceItem[];

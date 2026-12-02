@@ -115,7 +115,9 @@ export function DocumentLivePreview({ document, profileColorKey }: DocumentLiveP
               <div className="preview-payment-strip-title">FORMA DE PAGO</div>
               <div className="preview-payment-strip-content">
                 <div className="preview-payment-method">{model.paymentMethodLabel}</div>
-                <div className="preview-payment-account-box">{model.paymentAccountLabel}</div>
+                {model.paymentAccountLabel ? (
+                  <div className="preview-payment-account-box">{model.paymentAccountLabel}</div>
+                ) : null}
               </div>
             </div>
           </div>

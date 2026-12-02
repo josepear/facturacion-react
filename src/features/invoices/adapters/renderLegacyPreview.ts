@@ -109,7 +109,7 @@ export function buildLegacyPreviewModel(document: InvoiceDocument): LegacyPrevie
   const taxIdType = String(document.client?.taxIdType || "").trim();
   const withholdingRate = Number(document.withholdingRate || 0);
   const minusWithholding = withholdingRate > 0
-    ? `-${formatCurrency(document.withholdingAmount || 0)}`
+    ? formatCurrency(-(document.withholdingAmount || 0))
     : formatCurrency(document.withholdingAmount || 0);
 
   return {
@@ -126,7 +126,10 @@ export function buildLegacyPreviewModel(document: InvoiceDocument): LegacyPrevie
     dueDateLabel: formatDateLabel(document.dueDate),
     referenceLabel: String(document.reference || ""),
     paymentMethodLabel: String(document.paymentMethod || "-"),
-    paymentAccountLabel: String(document.bankAccount || "-"),
+    paymentAccountLabel:
+      document.type === "rectificativa" && document.hideBankAccount
+        ? ""
+        : String(document.bankAccount || "-"),
     issuerLabel: String(document.templateProfileId || "Emisor sin asignar"),
     clientName: String(document.client?.name || "Sin cliente"),
     clientTaxLabel: String(document.client?.taxId || ""),

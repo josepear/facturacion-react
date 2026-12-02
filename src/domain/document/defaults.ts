@@ -31,6 +31,7 @@ export function createEmptyDocument(): InvoiceDocument {
     },
     paymentMethod: "Transferencia",
     bankAccount: "",
+    hideBankAccount: false,
     accounting: {
       status: "",
       paymentDate: "",

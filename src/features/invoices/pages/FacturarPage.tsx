@@ -713,6 +713,18 @@ export function FacturarPage() {
                 </span>
                 <input type="hidden" {...register("bankAccount")} />
               </Field>
+              {typeWatched === "rectificativa" ? (
+                <Field label="Cuenta en la rectificativa">
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border border-input"
+                      {...register("hideBankAccount")}
+                    />
+                    <span>No mostrar la cuenta bancaria (a ingresar)</span>
+                  </label>
+                </Field>
+              ) : null}
             </div>
             <p className="text-informative">
               <span className="font-medium text-foreground">Tenant documento:</span>{" "}

@@ -70,6 +70,7 @@ export const invoiceDocumentSchema = z.object({
   design: z.record(z.string(), z.unknown()),
   paymentMethod: z.string().trim(),
   bankAccount: z.string().trim(),
+  hideBankAccount: z.boolean().optional(),
   accounting: invoiceAccountingSchema,
   client: invoiceClientSchema,
   items: z

@@ -118,6 +118,7 @@ export function mapLegacyDocumentToForm(input: unknown): InvoiceDocument {
     },
     paymentMethod: asString(record.paymentMethod) || base.paymentMethod,
     bankAccount: asString(record.bankAccount),
+    hideBankAccount: Boolean(record.hideBankAccount),
     accounting: {
       status: ((): InvoiceDocument["accounting"]["status"] => {
         const statusRaw = accounting.status;
