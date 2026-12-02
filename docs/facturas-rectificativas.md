@@ -1,0 +1,141 @@
+# Facturas rectificativas: análisis y propuesta
+
+Estado: **propuesta** (no implementado). Basado en la normativa española (RD 1619/2012, Ley 37/1992
+y normativa canaria de IGIC) y en las capacidades actuales de la app. **Validar los motivos y el
+criterio fiscal con la asesora antes de fijarlo.**
+
+## Qué hay hoy en la app
+
+- Tipos de documento: solo `factura` y `presupuesto`.
+- Estado contable: `ENVIADA`, `COBRADA`, `CANCELADA`. `CANCELADA` es interno (excluye de totales),
+  **no** es un documento de rectificación.
+- No se admiten importes negativos en el flujo normal (se exige una línea con importe positivo).
+- Numeración por emisor con un tag de 3–5 letras.
+
+## Modalidades posibles
+
+| Modalidad | Qué hace | Cuándo usarla |
+| --- | --- | --- |
+| **Por diferencias** (abono) | Emite un documento solo con el ajuste: negativo si se devuelve, positivo si se cobra de menos. La factura original sigue válida. | Error de importe, devolución parcial, descuento posterior, cobro de menos. **Recomendada por defecto.** |
+| **Por sustitución** (importes completos) | Reproduce la factura corregida completa y sustituye a la original. | Muchos datos mal (NIF, nombre, líneas) o corrección global. |
+| **De anulación** | Caso particular de «por diferencias» con el 100 % en negativo. Debe decir expresamente «anulación». | La operación no existió, se canceló o la factura se emitió por error/duplicado. |
+
+Una factura original puede tener **varias rectificativas parciales**; conviene mostrarlas todas
+enlazadas.
+
+## Motivos (código + texto libre)
+
+| Código | Motivo |
+| --- | --- |
+| R1 | Error de importe, base o tipo impositivo |
+| R2 | Error en datos del cliente o del emisor (NIF, nombre, dirección) |
+| R3 | Devolución de mercancía o no prestación del servicio |
+| R4 | Descuento o bonificación posterior |
+| R5 | Anulación de la operación |
+| R6 | Duplicado |
+| R7 | Impago / concurso de acreedores (modificación de base imponible; requisitos propios) |
+| — | Otro (texto libre obligatorio) |
+
+Los códigos R1–R5 son los habituales en los sistemas de facturación; para facturas fuera de SII
+basta con una descripción clara, pero mantener códigos ayuda a filtrar y a la asesora.
+
+## Contenido obligatorio del documento
+
+1. Mención **«Factura rectificativa»** y serie/numeración **propias** (distinta de la de facturas).
+2. Fecha de expedición.
+3. Emisor y cliente (los mismos datos que una factura).
+4. **Identificación de la factura rectificada**: número, serie si la hay, y fecha.
+5. **Motivo** de la rectificación.
+6. Base imponible, tipo y cuota (IGIC/IVA), IRPF y total rectificado.
+   - Por diferencias: importes con signo.
+   - Por sustitución: importes completos corregidos.
+7. Si es anulación: indicarlo de forma expresa.
+
+La factura original **no se borra**: se conserva y queda marcada como rectificada.
+
+## Efectos fiscales (a confirmar con la asesora)
+
+- La rectificativa ajusta la cuota repercutida y el ingreso en el periodo en que se emite.
+- Devoluciones y descuentos tienen plazos específicos para modificar la base imponible.
+- El cliente debe recibir la rectificativa (la app ya puede enviarla por Gmail).
+- En Canarias aplica IGIC; los criterios de plazo y declaración pueden diferir del IVA común.
+
+## Diseño propuesto en la app
+
+### Flujo de usuario
+
+1. En **Historial** (y al abrir una factura en Facturar): botón **«Rectificar»**.
+2. Diálogo con:
+   - Factura original (precargada, solo lectura).
+   - Modalidad: **Por diferencias** (defecto) / **Por sustitución**.
+   - Motivo: código + texto.
+   - Marca **«Anulación total»** (rellena el 100 % en negativo).
+   - Importes a rectificar (o líneas completas si es sustitución) con vista previa.
+3. Genera un **borrador** en Facturar con el tipo rectificativa, para revisar y guardar.
+4. Al guardar: numeración propia, PDF/HTML con el bloque de rectificación y opción de enviar por Gmail.
+
+### Numeración
+
+- Nuevo tag por emisor, por defecto **`REC`** → `REC-2026-001`.
+- Serie independiente de las facturas para no romper la secuencia.
+
+### Modelo de datos (nuevo)
+
+```ts
+type Rectification = {
+  originalRecordId: string;
+  originalNumber: string;
+  originalIssueDate: string;
+  mode: "differences" | "replacement";
+  reasonCode: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "other";
+  reasonText: string;
+  annulment: boolean;
+};
+
+type InvoiceDocument = {
+  // ...
+  type: "factura" | "presupuesto" | "rectificativa";
+  rectification?: Rectification;
+};
+```
+
+- Importes negativos permitidos **solo** cuando `type === "rectificativa"`.
+- Validaciones: no rectificar presupuestos; no mezclar emisores; la original debe existir.
+
+### Plantillas
+
+- Título: **FACTURA RECTIFICATIVA**.
+- Bloque: «Rectifica a: `FACT-2026-001` · 15/03/2026».
+- «Motivo: …» y, si aplica, «ANULACIÓN».
+- Mismo pipeline (vista previa, HTML, PDF, Gmail).
+
+### Historial y control
+
+- Chip/tipo «Rectificativa» y enlace a la original.
+- La original pasa a **«RECTIFICADA»** (estado derivado o nuevo estado contable).
+- En el control, las rectificativas restan en su trimestre; la original no se duplica.
+- Filtro por tipo incluye rectificativas.
+
+### Límites y casos borde
+
+- Una original puede tener varias rectificativas parciales.
+- No se rectifica una rectificativa: se referencia siempre la factura original.
+- Si la original ya está rectificada por sustitución, avisar antes de otra.
+- Permisos: mismos que facturar (emisor/tenant); admin puede cualquiera.
+
+## Decisiones pendientes
+
+1. ¿Se implementan **ambas modalidades** (diferencias + sustitución) o solo diferencias?
+   *Recomendado: ambas, diferencias por defecto.*
+2. Prefijo de numeración: **`REC`** por defecto (configurable por emisor).
+3. ¿La original pasa automáticamente a «RECTIFICADA»? *Recomendado: sí, con enlace.*
+4. Motivos y criterio de IGIC: confirmar con la asesora.
+
+## Alcance técnico estimado
+
+- Dominio/Zod y mappers.
+- Numeración del backend (tag y serie propios).
+- `document-core.mjs` + `print.css` (bloque de rectificación en las 3 plantillas).
+- Facturar (botón/diálogo, importes negativos permitidos solo aquí).
+- Historial (tipo, enlaces, estado).
+- Tests: numeración, guardado, render, negativos, permisos y no-rectificación de presupuestos.
