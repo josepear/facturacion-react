@@ -34,8 +34,10 @@ podían desbordar su caja y verse cortados en anchos intermedios.
     fuerza ancho ni desborda.
 - `src/features/invoices/pages/FacturarPage.tsx`
   - Rejilla principal de dos columnas solo desde `xl` (≥ 1280 px).
-  - Por debajo, formulario a ancho completo y vista previa/resumen debajo.
-  - `sticky` y altura máxima de la columna derecha también desde `xl`.
+  - Por debajo, **el formulario va primero** y la vista previa/resumen debajo
+    (se eliminó `order-first`, que colocaba la vista previa encima del formulario y
+    dejaba los campos por debajo de la zona de visualización).
+  - `sticky` y altura máxima de la columna derecha desde `xl`.
 
 ## Verificación
 
@@ -46,6 +48,8 @@ Medido contra el DOM real (Playwright headless con token de sesión) a 1024, 115
 - Ningún elemento visible con `getBoundingClientRect().right > window.innerWidth`.
 - Únicos `scrollWidth > clientWidth` restantes son `sr-only` (esperado) y el ancho
   intrínseco del `<input type="date">` (interno, no visible).
+- Orden vertical comprobado a 900/1000/1100 px: el formulario queda por encima de la
+  vista previa y el resumen (antes era al contrario por `order-first`).
 
 ## Mantener
 

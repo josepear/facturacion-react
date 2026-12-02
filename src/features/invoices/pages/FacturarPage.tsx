@@ -1447,7 +1447,7 @@ export function FacturarPage() {
           </div>
         </div>
 
-        <div className="order-first flex w-full min-w-0 min-h-0 flex-col gap-4 lg:order-none xl:sticky xl:top-4 xl:max-h-[calc(100dvh-1.5rem)] xl:overflow-y-auto xl:min-w-0">
+        <div className="flex w-full min-w-0 min-h-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-1.5rem)] xl:overflow-y-auto xl:min-w-0">
           <FacturarLegacyHtmlPane
             liveDocument={liveDocument}
             serverRecordId={serverRecordId.trim()}
