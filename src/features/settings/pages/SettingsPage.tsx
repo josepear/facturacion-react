@@ -272,7 +272,11 @@ export function SettingsPage() {
 
   const activeProfileStats = useMemo(() => {
     const items = historyForSummaryQuery.data ?? [];
-    const forProfile = items.filter((i) => i.templateProfileId === serverActiveProfileId && i.type === "factura");
+    const forProfile = items.filter(
+      (i) =>
+        i.templateProfileId === serverActiveProfileId
+        && (i.type === "factura" || i.type === "rectificativa"),
+    );
     const total = forProfile.reduce((s, i) => s + Number(i.total || 0), 0);
     const lastIssueDate = forProfile.map((i) => String(i.issueDate || "")).sort().reverse()[0] ?? "";
     return { count: forProfile.length, total, lastIssueDate };

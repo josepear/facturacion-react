@@ -108,6 +108,13 @@ export const invoiceDocumentSchema = z.object({
           path: ["rectification", "reasonText"],
         });
       }
+      if (data.rectification.annulment && data.rectification.mode === "replacement") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "La anulación total usa la modalidad por diferencias.",
+          path: ["rectification", "mode"],
+        });
+      }
     } else {
       data.items.forEach((item, index) => {
         if (item.unitPrice < 0) {

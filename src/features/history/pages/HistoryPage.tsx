@@ -177,7 +177,7 @@ export function HistoryPage() {
   }, [historyQuery.data, selectedRecordId, sessionScope, selectRecord]);
 
   const toggleRecordSelection = (recordId: string, docType: string) => {
-    if (docType !== "factura") {
+    if (docType !== "factura" && docType !== "rectificativa") {
       return;
     }
     setSelectedRecordIds((prev) => {
@@ -224,7 +224,7 @@ export function HistoryPage() {
     }
     const params = new URLSearchParams({
       rectify: rectifyTarget.recordId,
-      mode: rectifyMode,
+      mode: rectifyAnnulment ? "differences" : rectifyMode,
       reason: rectifyReason,
       annulment: rectifyAnnulment ? "1" : "0",
     });
@@ -283,13 +283,19 @@ export function HistoryPage() {
     });
   }, [historyQuery.data, searchTerm, filterType, filterYear, filterStatus, effectiveFilterProfile, sessionScope]);
 
-  const visibleFacturas = useMemo(() => filteredItems.filter((i) => i.type === "factura"), [filteredItems]);
+  const visibleFacturas = useMemo(
+    () => filteredItems.filter((i) => i.type === "factura" || i.type === "rectificativa"),
+    [filteredItems],
+  );
 
   const facturaSliceIds = useMemo(() => visibleFacturas.slice(0, 20).map((i) => i.recordId), [visibleFacturas]);
 
   const toggleSelectAllVisibleFacturas = () => {
     setSelectedRecordIds((prev) => {
-      const slice = filteredItems.filter((i) => i.type === "factura").slice(0, 20).map((i) => i.recordId);
+      const slice = filteredItems
+        .filter((i) => i.type === "factura" || i.type === "rectificativa")
+        .slice(0, 20)
+        .map((i) => i.recordId);
       if (slice.length === 0) {
         return prev;
       }
@@ -306,7 +312,10 @@ export function HistoryPage() {
   };
 
   const selectedRows = useMemo(
-    () => filteredItems.filter((i) => selectedRecordIds.has(i.recordId) && i.type === "factura"),
+    () =>
+      filteredItems.filter(
+        (i) => selectedRecordIds.has(i.recordId) && (i.type === "factura" || i.type === "rectificativa"),
+      ),
     [filteredItems, selectedRecordIds],
   );
 
@@ -844,7 +853,7 @@ export function HistoryPage() {
               </p>
             ) : null}
             <div className="max-h-[560px] overflow-auto rounded-md border">
-              {filteredItems.some((i) => i.type === "factura") ? (
+              {filteredItems.some((i) => i.type === "factura" || i.type === "rectificativa") ? (
                 <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/30 px-3 py-2 text-sm">
                   <label className="flex cursor-pointer items-center gap-2">
                     <input
@@ -937,7 +946,7 @@ export function HistoryPage() {
                                 : ""
                         }`}
                       >
-                        {item.type === "factura" ? (
+                        {item.type === "factura" || item.type === "rectificativa" ? (
                           <div
                             className={`flex shrink-0 items-start border-r border-border px-2 py-2 ${isActive ? "bg-primary" : ""}`}
                             onClick={(e) => e.stopPropagation()}

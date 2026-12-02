@@ -45,6 +45,9 @@ function getDocumentTitle(type: InvoiceDocument["type"]) {
   if (type === "factura") {
     return "FACTURA";
   }
+  if (type === "rectificativa") {
+    return "FACTURA RECTIFICATIVA";
+  }
   return "DOCUMENTO";
 }
 
@@ -111,7 +114,12 @@ export function buildLegacyPreviewModel(document: InvoiceDocument): LegacyPrevie
 
   return {
     title: getDocumentTitle(document.type),
-    documentLabel: document.type === "presupuesto" ? "Nº de PRESUPUESTO" : "Nº de FACTURA",
+    documentLabel:
+      document.type === "presupuesto"
+        ? "Nº de PRESUPUESTO"
+        : document.type === "rectificativa"
+          ? "Nº de FACTURA RECTIFICATIVA"
+          : "Nº de FACTURA",
     numberLabel: String(document.number || "Sin número"),
     seriesLabel: String(document.series || ""),
     issueDateLabel: formatDateLabel(document.issueDate),

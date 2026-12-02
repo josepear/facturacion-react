@@ -626,7 +626,7 @@ export function useFacturarForm(
         (item) =>
           isTemplateProfileInScope(String(item.templateProfileId || "").trim(), sessionScope) &&
           String(item.templateProfileId || "").trim() === profileIdForReload &&
-          (item.type === "factura" || item.type === "presupuesto"),
+          (item.type === "factura" || item.type === "presupuesto" || item.type === "rectificativa"),
       )
       .slice()
       .sort((left, right) => String(right.savedAt || right.issueDate).localeCompare(String(left.savedAt || left.issueDate)))

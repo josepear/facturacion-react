@@ -163,3 +163,25 @@ la tarjeta de rectificación (número y fecha originales, modalidad, motivo).
 - Criterio fiscal de IGIC y plazos con la asesora.
 - Posible código de motivo adicional si la asesora usa otros.
 - Envío masivo de rectificativas por Gmail (hoy, una a una).
+
+## Auditoría (2026-12-02)
+
+Revisado: dominio/Zod, numeración, guardado, plantillas, historial, export, permisos y casos borde.
+
+Corregido durante la auditoría:
+
+- El **informe/enlace del asesor** y el libro incluyen las rectificativas (antes solo facturas).
+- El selector **«Cargar documento»** de Facturar incluye rectificativas (se pueden editar).
+- Las **estadísticas del emisor** (conteo, total y última fecha) cuentan rectificativas.
+- Gmail: asunto y cuerpo dicen «Factura rectificativa»; el **envío por lotes** permite seleccionarlas.
+- **Anulación total** fuerza la modalidad por diferencias (esquema + UI).
+- El backend **impide convertir una rectificativa en factura** (por ejemplo, al guardarla desde el
+  legacy) con un error claro: hay que editarla desde React.
+- La fecha de la factura original se imprime formateada (`15 de noviembre de 2026`).
+
+Limitaciones conocidas:
+
+- La **UI legacy** no edita rectificativas (el backend bloquea el guardado que las corrompería).
+- El literal «TOTAL A COBRAR» sigue igual aunque el total sea negativo (es una devolución).
+- Se permiten **varias rectificativas** sobre la misma original (parciales); no hay aviso de
+  «ya rectificada» al crear otra.

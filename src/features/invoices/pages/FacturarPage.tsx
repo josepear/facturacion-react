@@ -841,7 +841,16 @@ export function FacturarPage() {
                     </Field>
                   </div>
                   <label className="flex items-center gap-2 self-end text-sm">
-                    <input type="checkbox" {...register("rectification.annulment")} />
+                    <input
+                      type="checkbox"
+                      {...register("rectification.annulment", {
+                        onChange: (event) => {
+                          if (event.target.checked) {
+                            form.setValue("rectification.mode", "differences", { shouldDirty: true });
+                          }
+                        },
+                      })}
+                    />
                     <span>Anulación total</span>
                   </label>
                   <input type="hidden" {...register("rectification.originalRecordId")} />

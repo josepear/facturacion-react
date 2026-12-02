@@ -90,6 +90,19 @@ describe("facturas rectificativas (dominio)", () => {
     expect(result.success).toBe(true);
   });
 
+  it("rechaza anulación total con modalidad por sustitución", () => {
+    const result = invoiceDocumentSchema.safeParse(
+      buildDocument({
+        type: "rectificativa",
+        rectification: { ...rectification, annulment: true, mode: "replacement" },
+      }),
+    );
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path.join(".") === "rectification.mode")).toBe(true);
+    }
+  });
+
   it("el mapper conserva tipo y datos de rectificación", () => {
     const legacy = mapFormToLegacyDocument(
       buildDocument({ type: "rectificativa", rectification }),

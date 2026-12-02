@@ -112,7 +112,7 @@ function filterInvoicesBase(
 
   return items.filter((item) => {
     const itemType = String((item as { type?: string }).type || "factura").trim().toLowerCase();
-    if (itemType !== "factura" && itemType !== "presupuesto") {
+    if (itemType !== "factura" && itemType !== "presupuesto" && itemType !== "rectificativa") {
       return false;
     }
 
