@@ -3,6 +3,12 @@ import { z } from "zod";
 const spanishTaxIdPattern = /^[A-Za-z0-9][0-9]{7}[A-Za-z0-9]$/;
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Acepta NIF/CIF con separadores habituales (G-76371350, 54065220-V, B 12345678). */
+function isValidSpanishTaxId(value: string) {
+  const normalized = String(value || "").replace(/[\s.-]/g, "");
+  return spanishTaxIdPattern.test(normalized);
+}
+
 export const invoiceItemSchema = z.object({
   concept: z.string().trim(),
   description: z.string().trim(),
@@ -15,7 +21,11 @@ export const invoiceItemSchema = z.object({
 
 export const invoiceClientSchema = z.object({
   name: z.string().trim().min(1, "El cliente es obligatorio."),
-  taxId: z.string().trim().min(1, "El NIF/CIF es obligatorio.").regex(spanishTaxIdPattern, "Formato de NIF/CIF no válido."),
+  taxId: z
+    .string()
+    .trim()
+    .min(1, "El NIF/CIF es obligatorio.")
+    .refine(isValidSpanishTaxId, "Formato de NIF/CIF no válido."),
   taxIdType: z.string().trim(),
   taxCountryCode: z.string().trim(),
   address: z.string().trim(),

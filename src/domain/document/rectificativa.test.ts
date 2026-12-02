@@ -103,6 +103,22 @@ describe("facturas rectificativas (dominio)", () => {
     }
   });
 
+  it("acepta NIF/CIF con guion o espacios", () => {
+    for (const taxId of ["G-76371350", "54065220-V", "B 12345678", "G55431746"]) {
+      const result = invoiceDocumentSchema.safeParse(
+        buildDocument({ client: { ...buildDocument().client, taxId } }),
+      );
+      expect(result.success, taxId).toBe(true);
+    }
+  });
+
+  it("rechaza un NIF/CIF con formato inválido", () => {
+    const result = invoiceDocumentSchema.safeParse(
+      buildDocument({ client: { ...buildDocument().client, taxId: "1234" } }),
+    );
+    expect(result.success).toBe(false);
+  });
+
   it("el mapper conserva tipo y datos de rectificación", () => {
     const legacy = mapFormToLegacyDocument(
       buildDocument({ type: "rectificativa", rectification }),
