@@ -584,7 +584,7 @@ export function FacturarPage() {
       ) : null}
 
       <form
-        className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+        className="grid min-w-0 gap-4 sm:gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
         onSubmit={submit}
       >
         <div ref={workflowRailContainerRef} className="flex min-w-0 items-start gap-3 md:gap-4">
@@ -1447,7 +1447,7 @@ export function FacturarPage() {
           </div>
         </div>
 
-        <div className="order-first flex w-full min-w-0 min-h-0 flex-col gap-4 lg:order-none lg:sticky lg:top-4 lg:max-h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:min-w-0">
+        <div className="order-first flex w-full min-w-0 min-h-0 flex-col gap-4 lg:order-none xl:sticky xl:top-4 xl:max-h-[calc(100dvh-1.5rem)] xl:overflow-y-auto xl:min-w-0">
           <FacturarLegacyHtmlPane
             liveDocument={liveDocument}
             serverRecordId={serverRecordId.trim()}

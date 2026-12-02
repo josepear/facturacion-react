@@ -26,9 +26,9 @@ function accountingStatusLabel(status: string): string {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-0.5 sm:grid-cols-[minmax(0,11rem)_1fr] sm:gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="min-w-0 font-medium text-foreground">{children}</span>
+    <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+      <span className="w-[8rem] shrink-0 text-muted-foreground">{label}</span>
+      <span className="min-w-[7rem] flex-1 font-medium text-foreground">{children}</span>
     </div>
   );
 }

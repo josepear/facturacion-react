@@ -277,18 +277,6 @@ export function InvoiceItemsTable({
         </div>
       </div>
 
-      <div className="mb-1 hidden gap-3 px-1 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-12 sm:items-end">
-        <div className={isManualGrossMode ? "min-w-0 sm:col-span-11" : "min-w-0 sm:col-span-5"}>Concepto</div>
-        {isManualGrossMode ? null : (
-          <>
-            <div className="min-w-0 sm:col-span-2">Comensales</div>
-            <div className="min-w-0 sm:col-span-2">EUR x persona</div>
-            <div className="min-w-0 sm:col-span-2 text-right">Total linea</div>
-            <div className="sm:col-span-1" aria-hidden />
-          </>
-        )}
-      </div>
-
       {Array.from({ length: itemCount }).map((_, index) => {
         const row = items[index];
         const isPerPerson = isPerPersonUnitLabel(row?.unitLabel);
@@ -347,10 +335,10 @@ export function InvoiceItemsTable({
             {!isExpanded ? null : (
               <>
                 <input type="hidden" {...register(`items.${index}.unitLabel`)} />
-                <div className="grid min-w-0 gap-3 sm:grid-cols-12 sm:items-end sm:gap-3">
-                  <div className="min-w-0 sm:col-span-5">
+                <div className="grid min-w-0 gap-3">
+                  <div className="min-w-0">
                     <label className="grid gap-1 text-xs">
-                      <span className="sm:sr-only">Concepto</span>
+                      <span>Concepto</span>
                       <div className="flex gap-1">
                         <Input className="min-w-0 flex-1" placeholder="Servicio" {...register(`items.${index}.concept`)} />
                         <Button
@@ -414,62 +402,60 @@ export function InvoiceItemsTable({
                     {perPersonHint ? <p className="mt-1 text-xs text-muted-foreground">{perPersonHint}</p> : null}
                   </div>
                   {isManualGrossMode ? null : (
-                  <div className="min-w-0 sm:col-span-2">
-                    <label className="grid gap-1 text-xs">
-                      <span className="sm:sr-only">{isPerPerson ? "Comensales" : "Cant."}</span>
-                      <Input
-                        type="number"
-                        min={0}
-                        step={isPerPerson ? 1 : "0.01"}
-                        className="min-w-0 w-full"
-                        {...register(`items.${index}.quantity`, {
-                          valueAsNumber: true,
-                          setValueAs: (value) => {
-                            if (value === "" || value === null || value === undefined) {
-                              return 1;
-                            }
-                            const parsed = Number(value);
-                            if (!Number.isFinite(parsed) || parsed < 0) {
-                              return isPerPerson ? 0 : 1;
-                            }
-                            return isPerPerson ? normalizePerPersonQuantity(parsed) : parsed;
-                          },
-                        })}
-                      />
-                    </label>
-                  </div>
+                    <div className="grid min-w-0 grid-cols-3 gap-3">
+                      <div className="min-w-0">
+                        <label className="grid gap-1 text-xs">
+                          <span>{isPerPerson ? "Comensales" : "Cant."}</span>
+                          <Input
+                            type="number"
+                            min={0}
+                            step={isPerPerson ? 1 : "0.01"}
+                            className="min-w-0 w-full"
+                            {...register(`items.${index}.quantity`, {
+                              valueAsNumber: true,
+                              setValueAs: (value) => {
+                                if (value === "" || value === null || value === undefined) {
+                                  return 1;
+                                }
+                                const parsed = Number(value);
+                                if (!Number.isFinite(parsed) || parsed < 0) {
+                                  return isPerPerson ? 0 : 1;
+                                }
+                                return isPerPerson ? normalizePerPersonQuantity(parsed) : parsed;
+                              },
+                            })}
+                          />
+                        </label>
+                      </div>
+                      <div className="min-w-0">
+                        <label className="grid gap-1 text-xs">
+                          <span>{isPerPerson ? "EUR x persona" : "Precio"}</span>
+                          <Input type="number" step="0.01" {...register(`items.${index}.unitPrice`, { valueAsNumber: true })} />
+                        </label>
+                      </div>
+                      <div className="min-w-0">
+                        <label className="grid gap-1 text-xs">
+                          <span>Total linea</span>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            placeholder="Auto"
+                            className="text-right"
+                            {...register(`items.${index}.lineTotal`, {
+                              setValueAs: (value) => {
+                                if (value === "" || value === null || value === undefined) {
+                                  return undefined;
+                                }
+                                const parsed = Number(value);
+                                return Number.isFinite(parsed) ? parsed : undefined;
+                              },
+                            })}
+                          />
+                        </label>
+                      </div>
+                    </div>
                   )}
-                  {isManualGrossMode ? null : (
-                  <div className="min-w-0 sm:col-span-2">
-                    <label className="grid gap-1 text-xs">
-                      <span className="sm:sr-only">{isPerPerson ? "EUR x persona" : "Precio"}</span>
-                      <Input type="number" step="0.01" {...register(`items.${index}.unitPrice`, { valueAsNumber: true })} />
-                    </label>
-                  </div>
-                  )}
-                  {isManualGrossMode ? null : (
-                  <div className="min-w-0 sm:col-span-2">
-                    <label className="grid gap-1 text-xs">
-                      <span className="sm:sr-only">Total linea</span>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder="Auto"
-                        className="sm:text-right"
-                        {...register(`items.${index}.lineTotal`, {
-                          setValueAs: (value) => {
-                            if (value === "" || value === null || value === undefined) {
-                              return undefined;
-                            }
-                            const parsed = Number(value);
-                            return Number.isFinite(parsed) ? parsed : undefined;
-                          },
-                        })}
-                      />
-                    </label>
-                  </div>
-                  )}
-                  <div className="flex min-w-0 sm:col-span-1 sm:justify-end">
+                  <div className="hidden sm:block">
                     <span className="text-xs text-muted-foreground">Linea {index + 1}</span>
                   </div>
                 </div>
