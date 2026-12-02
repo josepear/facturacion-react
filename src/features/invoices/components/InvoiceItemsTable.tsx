@@ -218,7 +218,7 @@ export function InvoiceItemsTable({
   }
 
   return (
-    <section className="grid gap-3">
+    <section className="grid min-w-0 grid-cols-1 gap-3">
       <div className="grid gap-2 rounded-md border border-border/70 bg-muted/20 p-3">
         <p className="text-xs text-muted-foreground">
           Pegado rapido: un bloque por linea. Ejemplo: descripcion en una linea y precio en la siguiente.
@@ -297,7 +297,7 @@ export function InvoiceItemsTable({
               : null;
 
         return (
-          <div key={index} className="grid gap-3 rounded-md border p-3">
+          <div key={index} className="grid min-w-0 grid-cols-1 gap-3 rounded-md border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2">
               <button
                 type="button"
@@ -307,7 +307,7 @@ export function InvoiceItemsTable({
                 <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-border bg-muted px-2 text-xs font-semibold">
                   {index + 1}
                 </span>
-                <span className="truncate text-sm font-medium">{conceptLabel}</span>
+                <span className="min-w-0 truncate text-sm font-medium">{conceptLabel}</span>
               </button>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 {isManualGrossMode ? null : <span className="hidden sm:inline">Total linea: {lineTotalLabel}</span>}

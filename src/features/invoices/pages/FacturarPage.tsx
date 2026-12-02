@@ -928,7 +928,7 @@ export function FacturarPage() {
               </div>
             </details>
 
-            <div className="grid gap-4 pt-2 sm:grid-cols-1">
+            <div className="grid min-w-0 grid-cols-1 gap-4 pt-2">
               <Field
                 label="Cargar documento guardado"
                 hint={
@@ -974,7 +974,7 @@ export function FacturarPage() {
             workflowModuleId="client"
             stacked
           >
-            <div className="grid gap-4 sm:grid-cols-1">
+            <div className="grid min-w-0 grid-cols-1 gap-4">
               <Field label="Cliente guardado" hint="Si eliges uno, se rellenan los datos. «Quitar cliente» deja el bloque listo para otro.">
                 <div className="flex gap-2">
                   <Select
@@ -1101,7 +1101,7 @@ export function FacturarPage() {
                     : "Rectificativa por diferencias: los importes empiezan a 0. Escribe solo el ajuste en cada línea (puede ser negativo)."}
               </p>
             ) : null}
-            <div className="grid gap-4">
+            <div className="grid min-w-0 grid-cols-1 gap-4">
               {String(serverRecordId || "").trim() ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/20 px-3 py-2 text-sm">
                   <span className="text-informative">Vista rápida del documento guardado (HTML oficial).</span>
