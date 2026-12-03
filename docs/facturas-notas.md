@@ -14,8 +14,9 @@ En **Facturar** → módulo **Fiscalidad**, después de los totales IGIC/IRPF:
 
 ## Cómo se imprime
 
-- Backend `public/modules/document-core.mjs`: helper `renderInvoiceNotes(document)` que
-  devuelve un bloque `section.invoice-notes` con título «Notas».
+- Backend `public/modules/document-core.mjs`: helper `renderInvoiceNotes(document, variant)` que
+  devuelve un bloque `section.invoice-notes` con título «Notas» (variante `invoice-notes-pear`
+  en la plantilla reference).
 - Los saltos de línea del texto se convierten en `<br>`.
 - Si el campo está vacío, no se imprime nada.
 - Estilos en `public/print.css` (`.invoice-notes`, `.invoice-notes-title`,
@@ -25,8 +26,10 @@ Posición por plantilla:
 
 - **editorial**: bajo la tabla de totales (datos fiscales) y antes de la firma.
 - **voulita**: al final del documento, bajo el total.
-- **reference/pear**: dentro de la columna fiscal, justo debajo del desglose
-  BRUTO / IGIC / IRPF / TOTAL.
+- **reference/pear**: dentro del recuadro «Datos del cliente» (columna derecha), bajo
+  la dirección/código postal. Usa la variante `.invoice-notes-pear`: **solo línea roja de
+  marca** (`--user-accent`, por defecto `#ec1e63`), sin relleno, con el título «Notas»
+  también en rojo.
 
 ## Persistencia
 
