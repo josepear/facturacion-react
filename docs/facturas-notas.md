@@ -27,8 +27,8 @@ Posición por plantilla:
 - **editorial**: bajo la tabla de totales (datos fiscales) y antes de la firma.
 - **voulita**: al final del documento, bajo el total.
 - **reference/pear**: en la columna lateral **encima de «Firma digital»**. Usa la variante
-  `.invoice-notes-pear`: **solo línea roja de marca** (`--user-accent`, por defecto `#ec1e63`),
-  sin relleno, con el título «Notas» también en rojo.
+  `.invoice-notes-pear`: **solo línea roja de marca de 3px** (`--user-accent`, por defecto
+  `#ec1e63`), sin relleno, con el título «Notas» y el texto **en negrita**.
 
 ## Persistencia
 
