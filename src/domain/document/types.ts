@@ -79,6 +79,8 @@ export type InvoiceDocument = {
   reference: string;
   /** Nombre del proyecto al que se factura/presupuesta (se imprime en la plantilla). */
   projectName: string;
+  /** Notas libres que se imprimen bajo los datos fiscales. */
+  invoiceNotes?: string;
   /** Datos de rectificación (solo informativo salvo en tipo `rectificativa`). */
   rectification: DocumentRectification;
   templateLayout: string;

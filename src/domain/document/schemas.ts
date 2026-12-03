@@ -65,6 +65,7 @@ export const invoiceDocumentSchema = z.object({
   dueDate: z.string().trim(),
   reference: z.string().trim(),
   projectName: z.string().trim(),
+  invoiceNotes: z.string().trim().optional(),
   rectification: documentRectificationSchema,
   templateLayout: z.string().trim(),
   design: z.record(z.string(), z.unknown()),

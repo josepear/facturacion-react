@@ -5,6 +5,7 @@ import { Link, useBlocker, useSearchParams } from "react-router-dom";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ProfileBadge } from "@/components/ui/ProfileBadge";
 import { FacturarLegacyHtmlPane } from "@/features/invoices/components/FacturarLegacyHtmlPane";
 import { FacturarSaveSummary } from "@/features/invoices/components/FacturarSaveSummary";
@@ -1197,16 +1198,25 @@ export function FacturarPage() {
             workflowModuleId="fiscal"
             stacked
           >
-            <InvoiceTotalsPanel
-              register={register}
-              taxRate={taxRateWatched}
-              withholdingRate={withholdingRateWatched}
-              totals={totals}
-              taxValidation={taxValidation}
-              onTaxRatePreset={(rate) => setValue("taxRate", rate, { shouldDirty: true, shouldValidate: true })}
-              onWithholdingModeChange={applyWithholdingMode}
-              onIrpfFieldBlur={commitFiscalIrpfChoiceFromInput}
-            />
+            <div className="grid min-w-0 gap-4">
+              <InvoiceTotalsPanel
+                register={register}
+                taxRate={taxRateWatched}
+                withholdingRate={withholdingRateWatched}
+                totals={totals}
+                taxValidation={taxValidation}
+                onTaxRatePreset={(rate) => setValue("taxRate", rate, { shouldDirty: true, shouldValidate: true })}
+                onWithholdingModeChange={applyWithholdingMode}
+                onIrpfFieldBlur={commitFiscalIrpfChoiceFromInput}
+              />
+              <Field label="Notas" hint="Texto libre que se imprime bajo los datos fiscales de la factura.">
+                <Textarea
+                  rows={3}
+                  placeholder="Condiciones, agradecimiento, observaciones…"
+                  {...register("invoiceNotes")}
+                />
+              </Field>
+            </div>
           </WorkflowModule>
 
           <WorkflowModule

@@ -95,6 +95,7 @@ export function mapLegacyDocumentToForm(input: unknown): InvoiceDocument {
     dueDate: asString(record.dueDate),
     reference: asString(record.reference),
     projectName: asString(record.projectName),
+    invoiceNotes: asString(record.invoiceNotes),
     rectification: {
       ...base.rectification,
       originalRecordId: asString(rectificationRecord.originalRecordId),
@@ -197,6 +198,7 @@ export function mapFormToLegacyDocument(document: InvoiceDocument): InvoiceDocum
   return {
     ...document,
     projectName: asString(document.projectName),
+    invoiceNotes: asString(document.invoiceNotes),
     rectification: {
       originalRecordId: asString(document.rectification.originalRecordId),
       originalNumber: asString(document.rectification.originalNumber),

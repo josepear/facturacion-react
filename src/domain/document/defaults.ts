@@ -16,6 +16,7 @@ export function createEmptyDocument(): InvoiceDocument {
     dueDate: "",
     reference: "",
     projectName: "",
+    invoiceNotes: "",
     rectification: {
       originalRecordId: "",
       originalNumber: "",
