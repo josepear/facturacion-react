@@ -12,6 +12,7 @@ export type RectificationReasonCode =
   | "R6"
   | "R7"
   | "R8"
+  | "R9"
   | "other";
 
 /** Datos de una factura rectificativa (referencia a la original, motivo y modalidad). */

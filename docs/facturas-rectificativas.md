@@ -34,6 +34,8 @@ enlazadas.
 | R5 | Anulación de la operación |
 | R6 | Duplicado |
 | R7 | Impago / concurso de acreedores (modificación de base imponible; requisitos propios) |
+| R8 | Modificación de concepto y/o importe |
+| R9 | Anulación por emisión de factura única a nombre del titular del contrato |
 | — | Otro (texto libre obligatorio) |
 
 Los códigos R1–R5 son los habituales en los sistemas de facturación; para facturas fuera de SII
@@ -87,7 +89,7 @@ type Rectification = {
   originalNumber: string;
   originalIssueDate: string;
   mode: "differences" | "replacement";
-  reasonCode: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "other";
+  reasonCode: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9" | "other";
   reasonText: string;
   annulment: boolean;
 };
@@ -132,7 +134,7 @@ con secuencia separada de las facturas.
 3. La factura original **no se modifica**; en Historial se muestra «Rectificada por …» de forma
 derivada al existir una rectificativa que la referencia.
 4. Las rectificativas se guardan en la carpeta de facturas y su tipo va en el JSON.
-5. Motivos R1–R8 + «Otro» con texto obligatorio (R8: «Modificación de concepto y/o importe»).
+5. Motivos R1–R9 + «Otro» con texto obligatorio (R8: «Modificación de concepto y/o importe»; R9: «Anulación por emisión de factura única a nombre del titular del contrato»).
 
 ## Cómo se usa
 

@@ -7,6 +7,7 @@ export const RECTIFICATION_REASON_OPTIONS = [
   { value: "R6", label: "R6 · Duplicado" },
   { value: "R7", label: "R7 · Impago o concurso de acreedores" },
   { value: "R8", label: "R8 · Modificación de concepto y/o importe" },
+  { value: "R9", label: "R9 · Anulación por emisión de factura única a nombre del titular del contrato" },
   { value: "other", label: "Otro (describir)" },
 ] as const;
 

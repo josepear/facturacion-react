@@ -902,7 +902,7 @@ export function useFacturarForm(
         const today = new Date().toISOString().slice(0, 10);
         const annulment = Boolean(initialRectifyAnnulment);
         const mode = initialRectifyMode === "replacement" && !annulment ? "replacement" : "differences";
-        const reasonCode = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "other"].includes(String(initialRectifyReason || ""))
+        const reasonCode = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "other"].includes(String(initialRectifyReason || ""))
           ? (String(initialRectifyReason) as InvoiceDocument["rectification"]["reasonCode"])
           : "R1";
         const items = annulment
