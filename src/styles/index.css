@@ -11,7 +11,7 @@
 body {
   @apply bg-background text-foreground antialiased;
   margin: 0;
-  font-family: Archivo, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 #root {
@@ -22,6 +22,7 @@ body {
 h1,
 h2,
 h3 {
+  font-family: Archivo, Inter, system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -29,6 +30,7 @@ h3 {
 .brand-band {
   background: hsl(var(--brand-sea));
   color: #fff;
+  font-family: Archivo, Inter, system-ui, sans-serif;
 }
 
 .brand-wave {
@@ -70,10 +72,10 @@ h3 {
   .step-indicator-custom button {
     width: 46px !important;
     height: 46px !important;
-    border: 1.5px solid #1e1e1e !important;
-    background-color: #ffffff !important;
-    color: #1e1e1e !important;
-    font-family: "Google Sans", "Product Sans", Inter, "Segoe UI", sans-serif !important;
+    border: 2px solid hsl(var(--brand-wave)) !important;
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--foreground)) !important;
+    font-family: Archivo, Inter, "Segoe UI", sans-serif !important;
     font-weight: 700 !important;
     font-size: 23px !important;
     display: inline-flex !important;
@@ -84,8 +86,8 @@ h3 {
   }
 
   .step-indicator-custom button[data-step-state="active"] {
-    background-color: #e8f0fe !important;
-    color: #1a73e8 !important;
+    background-color: hsl(var(--brand-wave)) !important;
+    color: #ffffff !important;
   }
 
   .step-indicator-custom button[data-step-state="complete"] {
@@ -94,8 +96,8 @@ h3 {
   }
 
   .step-indicator-line {
-    width: 1.5px !important;
-    background-color: #1e1e1e !important;
+    width: 2px !important;
+    background-color: hsl(var(--border)) !important;
     position: absolute !important;
     left: 50% !important;
     transform: translateX(-50%) !important;

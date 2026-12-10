@@ -6,7 +6,7 @@ export default {
   theme: {
     extend: {
       borderWidth: {
-        DEFAULT: "1.5px",
+        DEFAULT: "1px",
       },
       colors: {
         border: "hsl(var(--border))",
