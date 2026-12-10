@@ -1,5 +1,6 @@
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,9 +51,21 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
 
   useEffect(() => {
     const el = dialogRef.current;
-    if (!el) return;
-    if (open && !el.open) el.showModal();
-    else if (!open && el.open) el.close();
+    if (!el) {
+      console.warn("[ConceptLibraryDialog] dialogRef.current is null, open=", open);
+      return;
+    }
+    if (open && !el.open) {
+      try {
+        el.showModal();
+      } catch (err) {
+        console.error("[ConceptLibraryDialog] showModal() failed:", err);
+        // Fallback: forzar open attribute directamente
+        el.setAttribute("open", "");
+      }
+    } else if (!open && el.open) {
+      el.close();
+    }
   }, [open]);
 
   function handleSaveEdit() {
@@ -89,7 +102,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
       )
     : concepts;
 
-  return (
+  return createPortal(
     <dialog
       ref={dialogRef}
       onClose={onClose}
@@ -251,6 +264,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
           </Button>
         </div>
       </div>
-    </dialog>
+    </dialog>,
+    document.body
   );
 }
