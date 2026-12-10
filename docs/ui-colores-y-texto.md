@@ -41,6 +41,8 @@ El diseño que manda es el del Panel de José (panel.pearandco.es). Se cambian s
   misma familia (noche atlántica `#071c28`, ola `#45b4da`). Nuevos tokens `--brand-sea`, `--brand-wave`,
   `--brand-coral`.
 - Esto **sustituye** al texto y borde `#1e1e1e` del apartado anterior.
-- **Tipografía**: Archivo (Google Fonts) en todo; titulares en 800.
+- **Tipografía**: Archivo (Google Fonts) solo en titulares (800) y bloque de marca; el cuerpo, formularios y tablas siguen en Inter para no descuadrar tablas de una línea.
 - **Cabecera**: bloque de marca del menú lateral y cabecera móvil en azul océano (`.brand-band`).
+- **Marcos**: borde por defecto de 1px (antes 1.5px) en color línea `#ddd8cc`; las tarjetas (`Card`) sin sombra y con borde completo, como en el Panel.
+- **Pasos del asistente** (`.step-indicator-custom`): círculos con borde ola de 2px (activo relleno en ola), línea de unión en color línea, como la línea de tiempo del Panel. Mismo tamaño.
 - Colores del Historial, trimestres y emisores no cambian.
