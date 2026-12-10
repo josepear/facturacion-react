@@ -44,15 +44,15 @@ type SidebarContentProps = {
 function SidebarContent({ collapsed, isDark, toggle, sandbox, toggleSandbox, onNavigate, onLogout, onOpenConceptLibrary }: SidebarContentProps) {
   return (
     <div className="flex h-full flex-col gap-4 p-3">
-      <div className={cn("rounded-lg border bg-card", collapsed ? "flex items-center justify-center px-1 py-3" : "px-3 py-3")}>
+      <div className={cn("brand-band rounded-lg", collapsed ? "flex items-center justify-center px-1 py-3" : "px-3 py-3")}>
         {collapsed ? (
-          <span className="text-xs font-semibold tracking-tight" title="Facturación">
+          <span className="text-xs font-extrabold tracking-tight" title="Facturación">
             P&Co
           </span>
         ) : (
           <>
-            <p className="text-informative uppercase tracking-wide">Facturación</p>
-            <p className="mt-1 text-sm font-semibold">App React</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Pear&amp;co</p>
+            <p className="mt-1 text-lg font-extrabold tracking-tight">Facturación</p>
           </>
         )}
       </div>
@@ -242,10 +242,10 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="brand-band sticky top-0 z-30 flex shrink-0 items-center justify-between px-4 py-3 lg:hidden [&_button]:text-white">
         <div className="grid">
-          <span className="text-informative uppercase tracking-wide">Facturación React</span>
-          <span className="text-sm font-semibold">{shellTitle}</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-white/70">Facturación · Pear&amp;co</span>
+          <span className="text-base font-extrabold tracking-tight">{shellTitle}</span>
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={handleLogout} aria-label="Cerrar sesión">

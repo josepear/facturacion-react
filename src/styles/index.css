@@ -11,11 +11,31 @@
 body {
   @apply bg-background text-foreground antialiased;
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Archivo, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 #root {
   min-height: 100vh;
+}
+
+/* Titulares con el mismo carácter que el Panel de José */
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-band {
+  background: hsl(var(--brand-sea));
+  color: #fff;
+}
+
+.brand-wave {
+  display: block;
+  width: 100%;
+  height: 14px;
+  color: hsl(var(--brand-sea));
 }
 
 @layer components {
