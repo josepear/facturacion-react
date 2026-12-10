@@ -3,10 +3,20 @@ import { request } from "@/infrastructure/api/httpClient";
 export type TrashCategory = "documentos" | "gastos" | "clientes" | "otros";
 export type TrashFileType = "json" | "html" | "pdf" | "other";
 
+export type TrashItemMeta = {
+  number: string;
+  clientName: string;
+  issueDate: string;
+  type: string;
+  total: number | null;
+  reference: string;
+};
+
 export type TrashItem = {
   path: string;
   category: TrashCategory;
   fileType: TrashFileType;
+  meta?: TrashItemMeta;
 };
 
 export type TrashSummary = {
@@ -37,4 +47,11 @@ export async function deleteTrashEntries(paths: string[]) {
     method: "POST",
     body: { paths },
   });
+}
+
+export async function restoreTrashEntries(paths: string[]) {
+  return request<{ ok: boolean; restoredEntries: number; restoredPaths: { from: string; to: string }[] }>(
+    "/api/trash/restore",
+    { method: "POST", body: { paths } },
+  );
 }

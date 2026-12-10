@@ -31,6 +31,15 @@ export function TrashCategoryColumn({
         <ul className="grid max-h-[min(52vh,26rem)] gap-1 overflow-y-auto overflow-x-hidden overscroll-contain pr-0.5 sm:max-h-[min(56vh,30rem)]">
           {items.map((item) => {
             const { primary, secondary } = formatTrashItemPath(item.path);
+            const meta = item.meta;
+            const displayName = meta?.number
+              ? `${meta.number}${meta.clientName ? ` — ${meta.clientName}` : ""}`
+              : primary;
+            const displaySub = meta?.number
+              ? [meta.type, meta.issueDate, meta.total != null ? `${meta.total.toLocaleString("es-ES")} €` : ""]
+                  .filter(Boolean)
+                  .join(" · ")
+              : secondary;
             return (
               <li key={item.path} className="flex min-w-0 items-start gap-2 text-sm">
                 <input
@@ -46,9 +55,9 @@ export function TrashCategoryColumn({
                   }}
                 />
                 <div className="min-w-0 flex-1 space-y-0.5" title={item.path}>
-                  <p className="truncate font-medium text-foreground">{primary}</p>
-                  {secondary ? (
-                    <p className="truncate font-mono text-xs text-informative">{secondary}</p>
+                  <p className="truncate font-medium text-foreground">{displayName}</p>
+                  {displaySub ? (
+                    <p className="truncate text-xs text-informative">{displaySub}</p>
                   ) : null}
                 </div>
                 <span className="shrink-0 rounded border px-1.5 py-0.5 text-informative">{item.fileType}</span>

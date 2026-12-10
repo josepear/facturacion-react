@@ -5,7 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrashCategoryColumn } from "@/features/settings/components/TrashCategoryColumn";
 import { getErrorMessageFromUnknown } from "@/infrastructure/api/httpClient";
-import { deleteTrashEntries, emptyTrash, fetchTrash, type TrashItem } from "@/infrastructure/api/trashApi";
+import {
+  deleteTrashEntries,
+  emptyTrash,
+  fetchTrash,
+  restoreTrashEntries,
+  type TrashItem,
+} from "@/infrastructure/api/trashApi";
 
 const EMPTY_TRASH_ITEMS: TrashItem[] = [];
 
@@ -73,6 +79,21 @@ export function TrashSection({ canEdit }: { canEdit: boolean }) {
     },
     onError: (error) => {
       setStatus({ text: `Error al borrar: ${getErrorMessageFromUnknown(error)}`, tone: "error" });
+    },
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: (paths: string[]) => restoreTrashEntries(paths),
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ["trash"] });
+      setSelectedPaths([]);
+      setStatus({
+        text: `Restaurados ${Number(data.restoredEntries ?? 0)} elementos al historial.`,
+        tone: "success",
+      });
+    },
+    onError: (error) => {
+      setStatus({ text: `Error al restaurar: ${getErrorMessageFromUnknown(error)}`, tone: "error" });
     },
   });
 
@@ -150,21 +171,25 @@ export function TrashSection({ canEdit }: { canEdit: boolean }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={emptyMutation.isPending || deleteMutation.isPending || items.length === 0}
+                disabled={
+                  restoreMutation.isPending || deleteMutation.isPending || emptyMutation.isPending || selectedPaths.length === 0
+                }
                 onClick={() => {
-                  const confirmed = window.confirm("Se borrará todo el contenido de la papelera. ¿Continuar?");
+                  const confirmed = window.confirm(
+                    `Se restaurarán ${selectedPaths.length} elementos al historial. ¿Continuar?`,
+                  );
                   if (!confirmed) {
                     return;
                   }
-                  emptyMutation.mutate();
+                  restoreMutation.mutate(selectedPaths);
                 }}
               >
-                {emptyMutation.isPending ? "Vaciando..." : "Vaciar papelera"}
+                {restoreMutation.isPending ? "Restaurando..." : "Restaurar seleccionados"}
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                disabled={deleteMutation.isPending || emptyMutation.isPending || selectedPaths.length === 0}
+                disabled={deleteMutation.isPending || emptyMutation.isPending || restoreMutation.isPending || selectedPaths.length === 0}
                 onClick={() => {
                   const confirmed = window.confirm(`Se borrarán ${selectedPaths.length} elementos seleccionados. ¿Continuar?`);
                   if (!confirmed) {
@@ -174,6 +199,20 @@ export function TrashSection({ canEdit }: { canEdit: boolean }) {
                 }}
               >
                 {deleteMutation.isPending ? "Borrando..." : "Borrar seleccionados"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={emptyMutation.isPending || deleteMutation.isPending || restoreMutation.isPending || items.length === 0}
+                onClick={() => {
+                  const confirmed = window.confirm("Se borrará todo el contenido de la papelera. ¿Continuar?");
+                  if (!confirmed) {
+                    return;
+                  }
+                  emptyMutation.mutate();
+                }}
+              >
+                {emptyMutation.isPending ? "Vaciando..." : "Vaciar papelera"}
               </Button>
             </div>
           </>
