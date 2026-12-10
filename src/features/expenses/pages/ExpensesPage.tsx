@@ -46,7 +46,7 @@ import {
   type ControlExpensesImportPreview,
 } from "@/infrastructure/api/expensesApi";
 import { ApiError, getErrorMessageFromUnknown } from "@/infrastructure/api/httpClient";
-import { deleteTrashEntries, fetchTrash } from "@/infrastructure/api/trashApi";
+import { deleteTrashEntries, fetchTrash, restoreTrashEntries } from "@/infrastructure/api/trashApi";
 import { cn, formatCurrency, toNumber } from "@/lib/utils";
 
 function coerceExpenseQuarterSelectValue(raw: string): string {
@@ -681,6 +681,20 @@ export function ExpensesPage() {
     },
     onError: (error) => {
       setStatusMessage((error as Error).message || "No se pudo borrar de papelera.");
+      setStatusTone("error");
+    },
+  });
+
+  const restoreTrashMutation = useMutation({
+    mutationFn: (path: string) => restoreTrashEntries([path]),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["trash"] });
+      await queryClient.invalidateQueries({ queryKey: ["expenses"] });
+      setStatusMessage("Gasto restaurado.");
+      setStatusTone("success");
+    },
+    onError: (error) => {
+      setStatusMessage((error as Error).message || "No se pudo restaurar.");
       setStatusTone("error");
     },
   });
@@ -2205,12 +2219,12 @@ export function ExpensesPage() {
         <CardHeader>
           <CardTitle>Papelera gastos</CardTitle>
           <CardDescription>
-            Borrado permanente disponible para admin. Restauración aún no soportada por contrato backend actual.
+            Restaura gastos o bórralos definitivamente. Solo administradores.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
           {!isAdmin ? (
-            <p className="text-informative">Sin permisos: solo los administradores pueden borrar en papelera.</p>
+            <p className="text-informative">Sin permisos: solo los administradores pueden gestionar la papelera.</p>
           ) : null}
           <div className="max-h-[280px] overflow-auto rounded-md border">
             {trashQuery.isLoading ? (
@@ -2218,17 +2232,44 @@ export function ExpensesPage() {
             ) : trashExpenseItems.length ? (
               <ul className="divide-y">
                 {trashExpenseItems.slice(0, 60).map((item) => (
-                  <li key={item.path} className="flex items-center justify-between gap-2 p-2 text-sm">
-                    <span className="truncate">{item.path}</span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => deleteTrashMutation.mutate(item.path)}
-                      disabled={!isAdmin || deleteTrashMutation.isPending}
-                    >
-                      Borrar
-                    </Button>
+                  <li key={item.path} className="flex items-center gap-2 p-2 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">
+                        {item.meta?.number
+                          ? `${item.meta.number} — ${item.meta.clientName || "Sin cliente"}`
+                          : item.path.split("/").pop()?.replace(/\.json$/u, "") || item.path}
+                      </span>
+                      {item.meta?.type ? (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {item.meta.type}{item.meta.issueDate ? ` · ${item.meta.issueDate}` : ""}
+                          {item.meta.total != null ? ` · ${Number(item.meta.total).toFixed(2)} €` : ""}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          if (window.confirm(`¿Restaurar "${item.meta?.number || item.path.split("/").pop()}"?`)) {
+                            restoreTrashMutation.mutate(item.path);
+                          }
+                        }}
+                        disabled={!isAdmin || restoreTrashMutation.isPending || deleteTrashMutation.isPending}
+                      >
+                        Restaurar
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => deleteTrashMutation.mutate(item.path)}
+                        disabled={!isAdmin || deleteTrashMutation.isPending || restoreTrashMutation.isPending}
+                      >
+                        Borrar
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
