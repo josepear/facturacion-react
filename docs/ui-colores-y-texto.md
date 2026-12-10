@@ -31,3 +31,16 @@ En `src/features/history/pages/HistoryPage.tsx`, cada fila (`<li>`) se tiñe seg
 - En la fila activa, la columna del checkbox también toma el color primario para que el fondo
   quede uniforme.
 - Estos colores son **solo de la UI** del listado; no se aplican al documento (HTML/PDF).
+
+## Paleta unificada con el Panel de José (2026-12-10)
+
+El diseño que manda es el del Panel de José (panel.pearandco.es). Se cambian solo tokens y tipografía:
+
+- **Colores** (`src/styles/tokens.css`): azul océano `#0b3a53` como primario, texto `#0b2230`,
+  arena `#f3f0e9` para superficies suaves, líneas `#ddd8cc`, foco coral `#d9472b`. Modo oscuro en la
+  misma familia (noche atlántica `#071c28`, ola `#45b4da`). Nuevos tokens `--brand-sea`, `--brand-wave`,
+  `--brand-coral`.
+- Esto **sustituye** al texto y borde `#1e1e1e` del apartado anterior.
+- **Tipografía**: Archivo (Google Fonts) en todo; titulares en 800.
+- **Cabecera**: bloque de marca del menú lateral y cabecera móvil en azul océano (`.brand-band`).
+- Colores del Historial, trimestres y emisores no cambian.

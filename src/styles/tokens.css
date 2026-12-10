@@ -1,19 +1,22 @@
 :root {
   --background: 0 0% 100%;
-  --foreground: 0 0% 11.76%;
+  --foreground: 202 63% 12%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 11.76%;
-  --primary: 222 47% 11%;
-  --primary-foreground: 210 40% 98%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 0 0% 11.76%;
-  --accent: 210 40% 96%;
-  --accent-foreground: 0 0% 11.76%;
-  /* Borde base UI: #1e1e1e (equiv. HSL sin función; consumo en hsl(var(--border))) */
-  --border: 0 0% 11.76%;
-  --input: 0 0% 11.76%;
-  --ring: 222 84% 5%;
-  --radius: 0.625rem;
+  --card-foreground: 202 63% 12%;
+  /* Paleta unificada con el Panel de José: azul océano, ola turquesa, arena, coral */
+  --primary: 201 77% 19%;
+  --primary-foreground: 0 0% 100%;
+  --muted: 42 33% 93%;
+  --muted-foreground: 203 19% 36%;
+  --accent: 42 33% 93%;
+  --accent-foreground: 202 63% 12%;
+  --border: 43 20% 83%;
+  --input: 43 20% 83%;
+  --ring: 10 69% 51%;
+  --radius: 0.875rem;
+  --brand-sea: 201 77% 19%;
+  --brand-wave: 195 78% 38%;
+  --brand-coral: 10 69% 51%;
   /* Texto informativo / ayuda: un poco menor que el cuerpo (1rem − 5px) */
   --text-informative-size: calc(1rem - 5px);
   /*
@@ -24,17 +27,19 @@
 }
 
 .dark {
-  --background: 224 71% 4%;
-  --foreground: 210 40% 98%;
-  --card: 222 47% 8%;
-  --card-foreground: 210 40% 98%;
-  --primary: 210 40% 98%;
-  --primary-foreground: 222 47% 11%;
-  --muted: 223 47% 11%;
-  --muted-foreground: 215 16% 65%;
-  --accent: 216 34% 17%;
-  --accent-foreground: 210 40% 98%;
-  --border: 216 34% 17%;
-  --input: 216 34% 17%;
-  --ring: 212 97% 87%;
+  --background: 202 70% 9%;
+  --foreground: 197 36% 93%;
+  --card: 202 61% 14%;
+  --card-foreground: 197 36% 93%;
+  --primary: 196 67% 56%;
+  --primary-foreground: 202 70% 9%;
+  --muted: 202 61% 14%;
+  --muted-foreground: 201 21% 69%;
+  --accent: 202 47% 18%;
+  --accent-foreground: 197 36% 93%;
+  --border: 202 47% 23%;
+  --input: 202 47% 23%;
+  --ring: 11 100% 68%;
+  --brand-wave: 196 67% 56%;
+  --brand-coral: 11 100% 68%;
 }
