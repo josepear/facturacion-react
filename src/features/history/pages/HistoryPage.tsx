@@ -1289,33 +1289,57 @@ export function HistoryPage() {
           {!isAdmin ? (
             <p className="text-informative">Sin permisos: solo los administradores pueden gestionar la papelera.</p>
           ) : null}
-          <div className="max-h-[280px] overflow-auto rounded-md border">
+          <div className="max-h-[400px] overflow-auto rounded-md border">
             {trashQuery.isLoading ? (
               <p className="p-3 text-informative">Cargando papelera...</p>
             ) : trashDocumentItems.length ? (
               <ul className="divide-y">
-                {trashDocumentItems.slice(0, 60).map((item) => (
-                  <li key={item.path} className="flex items-center gap-2 p-2 text-sm">
+                {trashDocumentItems.slice(0, 60).map((item) => {
+                  const typeLabel = item.meta?.type
+                    ? ({ factura: "Factura", rectificativa: "Rectificativa", presupuesto: "Presupuesto" }[item.meta.type] || item.meta.type)
+                    : "";
+                  const displayName = item.meta?.number
+                    ? `${item.meta.number}`
+                    : item.path.split("/").pop()?.replace(/\.json$/u, "") || item.path;
+                  const clientName = item.meta?.clientName || "";
+                  return (
+                  <li key={item.path} className="flex items-center gap-2 px-3 py-2 text-sm">
                     <div className="min-w-0 flex-1">
                       <span className="block truncate font-medium">
-                        {item.meta?.number
-                          ? `${item.meta.number} — ${item.meta.clientName || "Sin cliente"}`
-                          : item.path.split("/").pop()?.replace(/\.json$/u, "") || item.path}
+                        {typeLabel ? `${typeLabel}: ` : ""}{displayName}
                       </span>
-                      {item.meta?.type ? (
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {item.meta.type}{item.meta.issueDate ? ` · ${item.meta.issueDate}` : ""}
-                          {item.meta.total != null ? ` · ${Number(item.meta.total).toFixed(2)} €` : ""}
-                        </span>
-                      ) : null}
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {[clientName, item.meta?.issueDate, item.meta?.total != null ? `${Number(item.meta.total).toFixed(2)} €` : ""].filter(Boolean).join(" · ") || item.path}
+                      </span>
                     </div>
                     <div className="flex shrink-0 gap-1">
                       <Button
                         type="button"
                         size="sm"
+                        variant="ghost"
+                        className="text-xs"
+                        onClick={async () => {
+                          try {
+                            const result = await openOfficialDocumentInNewTab(item.path, "html");
+                            if (!result.ok) {
+                              setStatusMessage(result.message);
+                              setStatusTone("error");
+                            }
+                          } catch {
+                            setStatusMessage("No se pudo previsualizar.");
+                            setStatusTone("error");
+                          }
+                        }}
+                      >
+                        Ver
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
                         variant="outline"
+                        className="text-xs"
                         onClick={() => {
-                          if (window.confirm(`¿Restaurar "${item.meta?.number || item.path.split("/").pop()}" al historial?`)) {
+                          if (window.confirm(`¿Restaurar "${displayName}" al historial?`)) {
                             restoreTrashMutation.mutate(item.path);
                           }
                         }}
@@ -1327,14 +1351,20 @@ export function HistoryPage() {
                         type="button"
                         size="sm"
                         variant="destructive"
-                        onClick={() => deleteTrashMutation.mutate(item.path)}
+                        className="text-xs"
+                        onClick={() => {
+                          if (window.confirm(`¿Borrar "${displayName}" definitivamente?`)) {
+                            deleteTrashMutation.mutate(item.path);
+                          }
+                        }}
                         disabled={!isAdmin || deleteTrashMutation.isPending || restoreTrashMutation.isPending}
                       >
                         Borrar
                       </Button>
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             ) : (
               <EmptyState>No hay documentos en papelera.</EmptyState>

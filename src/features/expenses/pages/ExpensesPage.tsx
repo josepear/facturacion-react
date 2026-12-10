@@ -2231,28 +2231,19 @@ export function ExpensesPage() {
               <p className="p-3 text-informative">Cargando papelera...</p>
             ) : trashExpenseItems.length ? (
               <ul className="divide-y">
-                {trashExpenseItems.slice(0, 60).map((item) => (
-                  <li key={item.path} className="flex items-center gap-2 p-2 text-sm">
-                    <div className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">
-                        {item.meta?.number
-                          ? `${item.meta.number} — ${item.meta.clientName || "Sin cliente"}`
-                          : item.path.split("/").pop()?.replace(/\.json$/u, "") || item.path}
-                      </span>
-                      {item.meta?.type ? (
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {item.meta.type}{item.meta.issueDate ? ` · ${item.meta.issueDate}` : ""}
-                          {item.meta.total != null ? ` · ${Number(item.meta.total).toFixed(2)} €` : ""}
-                        </span>
-                      ) : null}
-                    </div>
+                {trashExpenseItems.slice(0, 60).map((item) => {
+                  const fileName = item.path.split("/").pop()?.replace(/\.json$/u, "") || item.path;
+                  return (
+                  <li key={item.path} className="flex items-center gap-2 px-3 py-2 text-sm">
+                    <span className="min-w-0 flex-1 truncate font-medium">{fileName}</span>
                     <div className="flex shrink-0 gap-1">
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
+                        className="text-xs"
                         onClick={() => {
-                          if (window.confirm(`¿Restaurar "${item.meta?.number || item.path.split("/").pop()}"?`)) {
+                          if (window.confirm(`¿Restaurar "${fileName}"?`)) {
                             restoreTrashMutation.mutate(item.path);
                           }
                         }}
@@ -2264,14 +2255,20 @@ export function ExpensesPage() {
                         type="button"
                         size="sm"
                         variant="destructive"
-                        onClick={() => deleteTrashMutation.mutate(item.path)}
+                        className="text-xs"
+                        onClick={() => {
+                          if (window.confirm(`¿Borrar "${fileName}" definitivamente?`)) {
+                            deleteTrashMutation.mutate(item.path);
+                          }
+                        }}
                         disabled={!isAdmin || deleteTrashMutation.isPending || restoreTrashMutation.isPending}
                       >
                         Borrar
                       </Button>
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             ) : (
               <EmptyState>No hay gastos en papelera.</EmptyState>
