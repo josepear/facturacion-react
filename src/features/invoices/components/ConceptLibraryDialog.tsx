@@ -106,7 +106,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      className="fixed inset-0 z-50 m-auto w-[calc(100vw-1rem)] max-w-2xl overflow-hidden rounded-xl border border-border bg-background p-0 shadow-xl backdrop:bg-black/40 open:flex open:max-h-[85dvh] open:flex-col"
+      className="fixed inset-0 z-50 m-auto w-[calc(100vw-1rem)] max-w-2xl overflow-hidden rounded-xl border border-border bg-background text-foreground p-0 shadow-xl backdrop:bg-black/40 open:flex open:max-h-[85dvh] open:flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Header */}
@@ -139,9 +139,9 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
 
         {/* Edit form */}
         {editing ? (
-          <div className="border-b border-border/60 bg-muted/30 px-5 py-4">
+          <div className="border-b border-border/60 bg-muted/30 dark:bg-muted/50 px-5 py-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1 text-xs sm:col-span-2">
+              <label className="grid gap-1 text-xs text-foreground sm:col-span-2">
                 <span className="font-medium">Nombre del concepto *</span>
                 <Input
                   value={editing.concept}
@@ -150,7 +150,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
                   autoFocus
                 />
               </label>
-              <label className="grid gap-1 text-xs sm:col-span-2">
+              <label className="grid gap-1 text-xs text-foreground sm:col-span-2">
                 <span className="font-medium">Descripción</span>
                 <Textarea
                   rows={2}
@@ -159,7 +159,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
                   placeholder="Detalle del concepto"
                 />
               </label>
-              <label className="grid gap-1 text-xs">
+              <label className="grid gap-1 text-xs text-foreground">
                 <span className="font-medium">Precio unitario (EUR)</span>
                 <Input
                   type="number"
@@ -192,7 +192,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
               {filtered.map((c) => (
                 <div
                   key={c.id}
-                  className="group flex flex-col gap-2 rounded-lg border border-border/60 p-3 transition-colors hover:bg-muted/30 sm:flex-row sm:items-start sm:gap-3"
+                  className="group flex flex-col gap-2 rounded-lg border border-border/60 dark:border-border p-3 transition-colors hover:bg-muted/30 sm:flex-row sm:items-start sm:gap-3"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -226,7 +226,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                      className="h-8 w-8 text-muted-foreground dark:text-foreground/70 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                       title="Editar"
                       onClick={() =>
                         setEditing({
@@ -243,7 +243,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                      className="h-8 w-8 text-muted-foreground dark:text-foreground/70 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                       title="Eliminar"
                       onClick={() => handleDelete(c.id)}
                     >
@@ -258,7 +258,7 @@ export function ConceptLibraryDialog({ open, onClose, onPickConcept, mode = "man
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-border px-5 py-3">
-          <span className="text-xs text-muted-foreground">{concepts.length} conceptos en biblioteca</span>
+          <span className="text-xs text-muted-foreground dark:text-foreground/60">{concepts.length} conceptos en biblioteca</span>
           <Button type="button" variant="ghost" onClick={onClose}>
             Cerrar
           </Button>
