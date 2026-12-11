@@ -635,7 +635,7 @@ export function AsesorResumenPage() {
             <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
               <h3 className="text-sm font-semibold tracking-wide text-foreground">{presTitle}</h3>
               <p className="flex flex-wrap items-center gap-2 text-sm tabular-nums" aria-label="Total presupuestos con filtros actuales">
-                <span className="rounded-full border border-amber-500/25 bg-amber-500/5 px-2.5 py-0.5 font-semibold text-amber-700 dark:text-amber-400">
+                <span className="rounded-full border border-amber-500/25 bg-amber-500/5 px-2.5 py-0.5 font-semibold text-amber-700 dark:border-amber-400/35 dark:bg-amber-400/12 dark:text-amber-300">
                   {formatCurrency(presupuestoTotalFiltered)}
                 </span>
                 <span className="text-informative">
