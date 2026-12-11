@@ -605,12 +605,18 @@ export function HistoryPage() {
       }
       return archiveDocumentYear({ year: safeYear, templateProfileId: safeProfileId });
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["history-invoices"] }),
         queryClient.invalidateQueries({ queryKey: ["trash"] }),
       ]);
-      setStatusMessage("Ejercicio de documentos archivado.");
+      const archived = Number(data?.archivedCount) || 0;
+      const skipped = Number(data?.skippedRectifiedCount) || 0;
+      const parts = [`${archived} documento${archived !== 1 ? "s" : ""} archivado${archived !== 1 ? "s" : ""}`];
+      if (skipped > 0) {
+        parts.push(`${skipped} factura${skipped !== 1 ? "s" : ""} rectificada${skipped !== 1 ? "s" : ""} conservada${skipped !== 1 ? "s" : ""} en historial`);
+      }
+      setStatusMessage(parts.join(". ") + ".");
       setStatusTone("success");
     },
     onError: (error) => {
@@ -1001,7 +1007,14 @@ export function HistoryPage() {
                               ? ` · Rectifica a ${item.rectification.originalNumber}`
                               : ""}
                             {item.type !== "rectificativa" && rectifiedByMap.get(item.recordId)?.number
-                              ? ` · Rectificada por ${rectifiedByMap.get(item.recordId)?.number}`
+                              ? (
+                                <>
+                                  {" · "}
+                                  <span className={isActive ? "" : "font-medium text-rose-600 dark:text-rose-400"}>
+                                    Rectificada por {rectifiedByMap.get(item.recordId)?.number} — no computable
+                                  </span>
+                                </>
+                              )
                               : ""}
                           </p>
                           <p className={isActive ? "text-xs text-primary-foreground/85" : "text-informative"}>
