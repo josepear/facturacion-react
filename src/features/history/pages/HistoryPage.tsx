@@ -952,11 +952,11 @@ export function HistoryPage() {
                         key={item.recordId}
                         className={`flex${
                           item.type === "presupuesto"
-                            ? " bg-[#FFF176] dark:bg-[#FFF176]/15"
+                            ? " bg-[#FFF176] dark:bg-amber-500/20"
                             : item.type === "factura"
-                              ? " bg-[#CFD8DC] dark:bg-[#CFD8DC]/15"
+                              ? " bg-[#CFD8DC] dark:bg-slate-400/15"
                               : item.type === "rectificativa"
-                                ? " bg-[#F8D7DA] dark:bg-[#F8D7DA]/15"
+                                ? " bg-[#F8D7DA] dark:bg-red-400/15"
                                 : ""
                         }`}
                       >

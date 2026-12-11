@@ -755,7 +755,7 @@ export function SettingsPage() {
                               <div className="flex flex-wrap items-center gap-2">
                                 <ProfileBadge label={merged.label || profile.id} colorKey={merged.colorKey} />
                                 {isServerActive ? (
-                                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
                                     Activo en servidor
                                   </span>
                                 ) : null}

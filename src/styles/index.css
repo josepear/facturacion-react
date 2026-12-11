@@ -91,8 +91,13 @@ h3 {
   }
 
   .step-indicator-custom button[data-step-state="complete"] {
-    background-color: #e6f4ea !important;
-    color: #137333 !important;
+    background-color: hsl(142 45% 92%) !important;
+    color: hsl(148 65% 22%) !important;
+  }
+
+  .dark .step-indicator-custom button[data-step-state="complete"] {
+    background-color: hsl(148 30% 18%) !important;
+    color: hsl(142 50% 65%) !important;
   }
 
   .step-indicator-line {

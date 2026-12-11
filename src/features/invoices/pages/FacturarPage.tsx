@@ -46,7 +46,7 @@ import { cn, formatCurrency } from "@/lib/utils";
 
 /** Badge de valor en módulo Emisor (misma estética que estado «Completo», solo lectura). */
 const facturarIssuerValueBadgeClass =
-  "inline-flex h-5 max-h-[1.25rem] min-h-[1.25rem] items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0 text-xs font-medium leading-none text-success";
+  "inline-flex h-5 max-h-[1.25rem] min-h-[1.25rem] items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0 text-xs font-medium leading-none text-success dark:border-emerald-800 dark:bg-emerald-950/30";
 
 /** Módulos del acordeón (un solo panel abierto en modo auto). «Guardar» va aparte, siempre visible. */
 const FACTURAR_ACCORDION_MODULE_ORDER = ["emitter", "document", "client", "concepts", "fiscal", "history"] as const;
